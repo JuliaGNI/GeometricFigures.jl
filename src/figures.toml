@@ -299,6 +299,12 @@ caption = "The architecture of the experiments of the paper on symplectic autoen
 engine = "pdflatex"
 
 [[figure]]
+name = "sae-paper-left-inverse-architecture"
+topic = "reduced-order-modeling"
+caption = "The left-inverse symplectic autoencoder of the paper on symplectic autoencoders in GeometricMachineLearning.jl syntax: each encoder layer is the inverse of the decoder layer on its row and shares its weights."
+engine = "pdflatex"
+
+[[figure]]
 name = "tensor"
 topic = "data"
 caption = "The three axes of the snapshot tensor are (i) dimension, (ii) time and (iii) parameters."

@@ -46,6 +46,14 @@ package's site.
   open along θ = 0: the circle p_θ = 0 divides it into two halves of area J, the equal actions of O₊
   and O₋ along the flow.
 
+* **`sae-paper-left-inverse-architecture` shows the left-inverse symplectic autoencoder of the
+  paper's linear-wave experiment.** New in the paper on symplectic autoencoders
+  (arXiv:2312.10004), laid out like `sae-paper-architecture`: the decoder is that figure's, and
+  the encoder applies the inverses of its layers in reverse order, `GradientQ(2N, 10N, tanh)⁻¹`,
+  `PSDLayer(2n, 2N)⁺`, `GradientP(2n, 10n, tanh)⁻¹` and `GradientQ(2n, 10n, tanh)⁻¹`. Each encoder
+  layer is on the row of the decoder layer it inverts, joined to it by a dashed line, since the two
+  share their weights.
+
 * **The pendulum-autoencoder figures use the Julia logo colors.** Librating orbits `lib` are
   Julia blue `4063D8` (was `3B75AF`), the separatrix `sep` Julia red `CB3C33` (was `B03030`),
   networks and caps `net` Julia green `389826` (was `4E9A4E`), and the upper branch `up` Julia
