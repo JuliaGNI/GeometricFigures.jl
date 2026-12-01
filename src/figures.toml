@@ -304,6 +304,11 @@ caption = "The architecture of the experiments of the paper on symplectic autoen
 engine = "pdflatex"
 
 [[figure]]
+name = "projection-fibers"
+topic = "reduced-order-modeling"
+caption = "Input signals and transients put a state x₀ off an attracting manifold M; the full trajectory settles onto the reduced one from P(x₀), where the fiber through x₀ of the right projection meets M, and not onto the one from the orthogonal projection."
+
+[[figure]]
 name = "tensor"
 topic = "data"
 caption = "The three axes of the snapshot tensor are (i) dimension, (ii) time and (iii) parameters."
