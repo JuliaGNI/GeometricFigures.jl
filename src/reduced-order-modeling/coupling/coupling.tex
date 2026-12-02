@@ -1,0 +1,67 @@
+% Two ways in which a reduced model is coupled to the full model, schematic: (a) switching in time,
+% (b) overlapping domain decomposition; each exchange decodes a reduced state and encodes a full one.
+% In the style of offline-online: its full-model circles and reduced-model squares, and the decoder
+% and the encoder as its red projection and reconstruction arrows.
+\documentclass[tikz]{standalone}
+\usepackage{geometricfigures}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% The fills are light in the light theme and dark in the dark theme, as in offline-online.
+\ifdefined\darkmode
+    \def\filltint{60}
+\else
+    \def\filltint{5}
+\fi
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\enc}{\Psi^{\mathrm{enc}}}
+\newcommand{\dec}{\Psi^{\mathrm{dec}}}
+
+\begin{document}
+\begin{tikzpicture}[>=stealth,
+    squarednodeF/.style={circle, draw=fg!60!bg, fill=gray!\filltint, very thick, minimum size=10mm},
+    squarednodeR/.style={rectangle, draw=fg!60!bg, fill=cyan!\filltint, very thick, minimum size=7mm},
+    ]
+    % (a) switching in time
+    \node at (-1.5, 1.2) {\textbf{(a)}};
+    \node[squarednodeR] (r0) at (0, 0) {$z^0$};
+    \node[squarednodeR] (r1) at (2, 0) {$z^1$};
+    \node[squarednodeF] (f1) at (2, 2) {$x^1$};
+    \node[squarednodeF] (f2) at (4, 2) {$x^2$};
+    \node[squarednodeR] (r2) at (4, 0) {$z^2$};
+    \node[squarednodeR] (r3) at (6, 0) {$z^3$};
+    \node[squarednodeF] (f3) at (6, 2) {$x^3$};
+    \node[squarednodeF] (f4) at (8, 2) {$x^4$};
+    \node (r4) at (8, 0) {$\cdots$};
+    \draw[->] (r0) -- (r1);
+    \draw[->] (f1) -- (f2);
+    \draw[->] (r2) -- (r3);
+    \draw[->] (f3) -- (f4);
+    \draw[->, mred] (r1) -- node[left, text=mred] {$\dec$} (f1);
+    \draw[->, mred] (f2) -- node[right, text=mred] {$\enc$} (r2);
+    \draw[->, mred] (r3) -- node[left, text=mred] {$\dec$} (f3);
+    \draw[->, mred] (f4) -- node[right, text=mred] {$\enc$} (r4);
+    \node[anchor=west, font=\footnotesize] at (9, 2) {full model, $\R^{2N}$};
+    \node[anchor=west, font=\footnotesize] at (9, 0) {reduced model, $\R^{2n}$};
+    \draw[->] (-0.5, -0.8) -- (8.5, -0.8) node[right] {$t$};
+
+    % (b) overlapping domain decomposition
+    \begin{scope}[shift={(0, -4.6)}]
+        \node at (-1.5, 2.2) {\textbf{(b)}};
+        \fill[gray!\filltint] (-0.5, 0) rectangle (4.4, 1.8);
+        \fill[cyan!\filltint] (3.6, 0) rectangle (8.5, 1.8);
+        \fill[fg!10!bg] (3.6, 0) rectangle (4.4, 1.8);
+        \draw[very thick, draw=fg!60!bg, rounded corners] (-0.5, 0) rectangle (8.5, 1.8);
+        \draw[thick, draw=fg!60!bg, dashed] (3.6, 0) -- (3.6, 1.8);
+        \draw[thick, draw=fg!60!bg, dashed] (4.4, 0) -- (4.4, 1.8);
+        \node[align=center] at (1.55, 0.9) {full model\\ on $\Omega_1$};
+        \node[align=center] at (6.45, 0.9) {reduced model\\ on $\Omega_2$};
+        \node at (4.0, 0.9) {$\Gamma$};
+        \draw[->, mred] (6.0, 1.95) to[bend right=25] node[above, text=mred, font=\footnotesize]
+            {$\dec$, then the values on $\Gamma$} (2.0, 1.95);
+        \draw[->, mred] (2.0, -0.15) to[bend right=25] node[below, text=mred, font=\footnotesize]
+            {values on $\Gamma$ imposed in $\R^{2N}$, then $\enc$} (6.0, -0.15);
+    \end{scope}
+\end{tikzpicture}
+\end{document}
