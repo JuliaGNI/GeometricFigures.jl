@@ -309,6 +309,16 @@ topic = "reduced-order-modeling"
 caption = "Input signals and transients put a state x₀ off an attracting manifold M; the full trajectory settles onto the reduced one from P(x₀), where the fiber through x₀ of the right projection meets M, and not onto the one from the orthogonal projection."
 
 [[figure]]
+name = "coupling"
+topic = "reduced-order-modeling"
+caption = "Two ways of coupling a reduced model to the full model: switching in time, where the decoder and the encoder carry the state between full states xᵏ (circles) and reduced states zᵏ (squares), and an overlapping domain decomposition that exchanges the values on the overlap Γ in every iteration."
+
+[[figure]]
+name = "encoder-fibers"
+topic = "reduced-order-modeling"
+caption = "Where the encoder of a symplectic autoencoder matters: the fibers through x₀ of two encoders reach the decoder's image on the two sides of the separatrix level H = 1, and a reduced trajectory re-encoded after every step stays on its level only if the encoder is a left inverse of the decoder."
+
+[[figure]]
 name = "tensor"
 topic = "data"
 caption = "The three axes of the snapshot tensor are (i) dimension, (ii) time and (iii) parameters."

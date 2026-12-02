@@ -1,0 +1,95 @@
+% Two places where the encoder matters, schematic. (a) In the full space: an initial state x_0 with
+% H(x_0) > 1, close to the separatrix level H = 1, and the fibers through it of two encoders; encoder
+% 2 maps it to the rotating side (the right fiber, green), encoder 1 to the librating side (dotted).
+% (b) In the latent plane: levels of H o Psi^dec and a reduced trajectory re-encoded after every
+% step; with enc o dec = id it stays on its (rotating) level, otherwise each re-encoding moves it.
+% Derived from two figures here: panel (a) from projection-fibers (its manifold sheet, base point,
+% the right fiber in green and another one dotted), with the levels in the libration, separatrix
+% and rotation colours of pendulum-phase-portrait; panel (b) in the panel style of latent-invariant
+% (a tinted R^2 square, arrows on the curves).
+\documentclass{standalone}
+\usepackage{geometricfigures}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{fontspec}
+
+\usetikzlibrary{arrows.meta, decorations.markings}
+
+\definecolor{lib}{HTML}{3B75AF}
+\definecolor{rot}{HTML}{C1701E}
+\definecolor{sep}{HTML}{B03030}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\enc}{\Psi^{\mathrm{enc}}}
+\newcommand{\dec}{\Psi^{\mathrm{dec}}}
+
+\begin{document}
+\Huge
+\begin{tikzpicture}[y=0.80pt, x=0.80pt, yscale=-1.000000, xscale=1.000000, inner sep=0pt, outer sep=0pt,
+                    level/.style={line width=3pt},
+                    flow/.style={postaction={decorate}, decoration={markings,
+                        mark=at position #1 with {\arrow{Latex[length=.5cm, width=.35cm]}}}},
+]
+
+% ================================================================ (a) the full space
+\node at (-40.0000,-60.0000) {\textbf{(a)}};
+
+% the image of the decoder: the manifold sheet of projection-fibers
+\def\sheet{(120.0000,420.0000) .. controls (71.8597,240.1403) and
+  (39.4562,168.5088) .. (20.0000,180.0000) .. controls (216.5964,52.9473) and
+  (434.1053,90.1579) .. (600.0000,300.0000) .. controls (472.8771,231.6315) and
+  (325.8947,276.2807) .. (120.0000,420.0000) -- cycle}
+\draw[fill=mpurple!45!bg] \sheet;
+
+% levels of H on it, curved like the sheet: librating, the separatrix, rotating; the fibers end
+% on them at the parameters 0.5 (librating) and 0.4 (rotating) of these Bezier curves
+\begin{scope}
+    \clip \sheet;
+    \draw[level, lib] (185.0000,40.0000) .. controls (175.0000,190.0000) and
+      (185.0000,320.0000) .. (250.0000,440.0000);
+    \draw[level, sep, dashed] (300.0000,40.0000) .. controls (285.0000,180.0000) and
+      (300.0000,300.0000) .. (355.0000,440.0000);
+    \draw[level, rot] (410.0000,40.0000) .. controls (395.0000,170.0000) and
+      (405.0000,280.0000) .. (460.0000,440.0000);
+\end{scope}
+\node[lib, anchor=north] at (232.0000,372.0000) {$H < 1$};
+\node[sep, anchor=north] at (338.0000,318.0000) {$H = 1$};
+\node[rot, anchor=north] at (446.0000,272.0000) {$H > 1$};
+\node[anchor=west] at (520.0000,330.0000) {$\dec(\R^{2n})$};
+
+% the fibers through x_0 of two encoders: 2, the right one (green), and 1 (dotted)
+\draw[fg, line width=2pt, dotted] (360.0000,-40.0000) .. controls (300.0000,60.0000) and
+  (215.0000,170.0000) .. (189.3750,251.2500) node[pos=0.45, above left=6pt] {1};
+\draw[mgreen, line width=3pt] (360.0000,-40.0000) .. controls (385.0000,40.0000) and
+  (405.0000,120.0000) .. (405.2800,190.8800) node[pos=0.45, right=8pt, text=fg] {2};
+
+\fill[fg] (189.3750,251.2500) circle (4pt);
+\draw[fill=mgreen, opacity=0.500] (405.2800,190.8800) ellipse (0.4233cm and 0.1693cm);
+\fill[fg] (360.0000,-40.0000) circle (5pt);
+\node[above right=4pt] at (360.0000,-40.0000) {$x_0$};
+
+% ================================================================ (b) the latent plane
+\begin{scope}[shift={(950.0000,190.0000)}]
+    \node at (-330.0000,-250.0000) {\textbf{(b)}};
+    \fill[fg!4!bg] (-290.0000,-270.0000) rectangle (290.0000,270.0000);
+    \node[anchor=north west] at (-285.0000,-265.0000) {$\R^{2n}$};
+    % levels of H o Psi^dec
+    \foreach \r in {190, 240} \draw[fg!45!bg, line width=1.5pt] (0, 0) circle (\r);
+    % enc o dec = id: the re-encoded trajectory stays on its rotating level
+    \draw[rot, level, flow=0.15, flow=0.65] (0, 0) circle (120);
+    \foreach \k in {0, ..., 5} \fill[rot] ({90 + 55*\k}:120) circle (6pt);
+    % enc o dec != id: each re-encoding moves it to another level
+    \foreach \k in {0, ..., 4} {
+        \pgfmathsetmacro\r{120 + 15*\k}
+        \pgfmathsetmacro\rr{120 + 15*(\k + 1)}
+        \pgfmathsetmacro\a{90 + 55*\k}
+        \pgfmathsetmacro\b{90 + 55*(\k + 1)}
+        \draw[fg, line width=2pt] (\a:\r) arc[start angle=\a, end angle=\b, radius=\r];
+        \draw[fg, line width=2pt, dotted] (\b:\r) -- (\b:\rr);
+        \fill[fg] (\b:\rr) circle (6pt);
+    }
+    \node[rot, anchor=west] at (300.0000,-60.0000) {$\enc \circ \dec = \mathrm{id}$};
+    \node[anchor=west] at (300.0000,60.0000) {$\enc \circ \dec \neq \mathrm{id}$};
+\end{scope}
+\end{tikzpicture}
+\end{document}

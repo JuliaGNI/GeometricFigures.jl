@@ -22,6 +22,19 @@ package's site.
   sources repeat the manifold, the plane, the curve and the vector, and a change to one has to be
   made in the other.
 
+* **`coupling` (topic `reduced-order-modeling`): two ways of coupling a reduced model to the
+  full model, switching in time and overlapping domain decomposition.** Each exchange decodes a
+  reduced state and encodes a full one. It is drawn like `offline-online`: its full-model circles,
+  reduced-model squares and fill tints, with the decoder and the encoder as its red arrows. The
+  revision of arXiv:2312.10004 (Brantner and Kraus) uses it.
+
+* **`encoder-fibers` (topic `reduced-order-modeling`): where the encoder of a symplectic
+  autoencoder matters.** Panel (a) is `projection-fibers`' manifold sheet, base point and fibers,
+  the right one green and another dotted, with levels of the energy in the libration, separatrix
+  and rotation colours of `pendulum-phase-portrait`; panel (b), a latent plane with a re-encoded
+  trajectory, is in the panel style of `latent-invariant`. The revision of arXiv:2312.10004
+  (Brantner and Kraus) uses it.
+
 * **`projection-fibers` (topic `reduced-order-modeling`): why a projection onto an attracting
   manifold needs the right fibers.** Input signals and transients that have not decayed put a
   state $x_0$ off an attracting manifold $\mathcal{M}$; the trajectory of the full model settles
