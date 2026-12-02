@@ -306,7 +306,7 @@ engine = "pdflatex"
 [[figure]]
 name = "projection-fibers"
 topic = "reduced-order-modeling"
-caption = "Input signals and transients put a state x₀ off an attracting manifold M; the full trajectory settles onto the reduced one from P(x₀), where the fiber through x₀ of the right projection meets M, and not onto the one from the orthogonal projection."
+caption = "Input signals and transients put a state x₀ off an attracting manifold M; the full trajectory settles onto the reduced one from P(x₀), where the fiber P⁻¹{P(x₀)} through x₀ of the right projection (green), the states that it maps to P(x₀), meets M, and not onto the one from the orthogonal projection."
 
 [[figure]]
 name = "coupling"

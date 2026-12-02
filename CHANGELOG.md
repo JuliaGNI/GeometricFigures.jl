@@ -44,8 +44,9 @@ package's site.
   of arXiv:2312.10004 (Brantner and Kraus) uses it. It is drawn like
   `manifold-optimization-motivation`: the same manifold, boxes, arrows and marked point, with the
   boxes "Input Signals" and "Transients" in place of the two constraints, the fiber in `mgreen`,
-  the reduced trajectory in `mred`, and the full trajectory and the orthogonal projection in `fg`,
-  dashed and dotted. Theme colours `fg` and `!bg`, engine XeLaTeX. As for
+  labelled $P^{-1}\{P(x_0)\}$ (with braces: the preimage of a point, not an inverse map applied to
+  it) in `mgreen!70!fg`, the reduced trajectory in `mred`, and the full trajectory and the
+  orthogonal projection in `fg`, dashed and dotted. Theme colours `fg` and `!bg`, engine XeLaTeX. As for
   `manifold-tangent-space`, the manifold's path is copied, not shared.
 
 ### Changed

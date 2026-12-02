@@ -1,6 +1,7 @@
 % Input signals and transients, two reasons for a state off an attracting manifold, and why a
 % projection needs the right fibers: the full trajectory from x_0 settles onto the reduced one from
-% P(x_0), where the fiber through x_0 of the right projection (green) meets the manifold, not onto
+% P(x_0), where the fiber P^{-1}{P(x_0)} through x_0 of the right projection (green, labelled)
+% meets the manifold, not onto
 % the one from another projection, here the orthogonal one (dotted). After Otto, Macchio and
 % Rowley, Chaos 33, 113130 (2023), Section I. The manifold, the boxes, the arrows and the marked
 % point are those of manifold-optimization-motivation.
@@ -57,6 +58,7 @@
 \draw[fill=fg] (310.0000,-28.0000)   node[below right] () {$x_0$};
 \draw[fill=fg] (140.0000,240.0000)   node[below left] () {$P(x_0)$};
 \draw[fill=fg] (419.0000,318.0000)   node[above right] () {$\mathcal{M}$};
+\node[mgreen!70!fg, left] at (296.0000,-90.0000) {$P^{-1}\{P(x_0)\}$};
 
 \draw[arrow, fg!30!morange] (input.east) to [bend left = 10] (282.0000,-42.0000);
 \draw[arrow, fg!30!mblue] (transient.east) to [bend right = 15] (285.0000,-25.0000);
