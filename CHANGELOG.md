@@ -10,6 +10,17 @@ package's site.
 
 ### Changed
 
+* **The last decoder layer of `sae-paper-architecture` is `GradientQ(2N, 10N, tanh)`, as in the
+  paper's revised figure.** The linear-wave experiment of the paper (arXiv:2312.10004) was re-run
+  with the decoder that `GeometricMachineLearning.SymplecticAutoencoder` builds with one output
+  layer, which upscales by `sympnet_upscale = 5` like every other gradient layer; the figure had
+  `GradientQ(2N, 2N, tanh)`. Nothing else in the figure changes.
+
+* **In `cylinder-to-poloidal` the far side is faded, no longer dashed, and the axis of revolution
+  is a thin solid line.** Dashes now mark only the rotating level with p_θ > 0; before, they
+  also marked the far side and the axis. The style `hidden` keeps the opacity 0.38 and drops its
+  dash pattern, so a curve keeps its own pattern behind the surface.
+
 * **The header of the `Documenter.yml` workflow is correct again.** It named an installer script
   that does not exist, a `DOCS_EXCEPTIONS` list that does not hold this repository, and the
   directories of a local checkout. It now says that the repository is in the `docs_additions` of
@@ -34,6 +45,47 @@ package's site.
   `FieldError`. Aqua 0.8.14 is the first release that reads `Core.methodtable` instead.
 
 ### New Features
+
+* **`round-chart-area` shows why a symplectic chart without a hole cannot hold a rotating orbit of
+  each family and the annulus between them.** New in the paper on symplectic autoencoders
+  (arXiv:2312.10004): the latent curves τ± of the orbits O±, traversed along the pendulum's flow,
+  are nested and run in opposite directions, so their signed areas have opposite signs. (a), (b)
+  The round chart's missing origin shifts them by ∓2πa, to J ∓ 2πa; the apex is labeled ν_a: 2πa,
+  the circle p_θ = a that the round chart contracts to it, of action 2πa. (c), (d) A decoder of the
+  whole plane, here with a cap C over O₊, would need the same area J for both; the arrow from (d) to
+  (c) is crossed out in red, since no such symplectic decoder exists. (e) The annulus on the cylinder cut
+  open along θ = 0: the circle p_θ = 0 divides it into two halves of area J, the equal actions of O₊
+  and O₋ along the flow.
+
+* **`sae-paper-left-inverse-architecture` shows the left-inverse symplectic autoencoder of the
+  paper's linear-wave experiment.** New in the paper on symplectic autoencoders
+  (arXiv:2312.10004), laid out like `sae-paper-architecture`: the decoder is that figure's, and
+  the encoder applies the inverses of its layers in reverse order, `GradientQ(2N, 10N, tanh)⁻¹`,
+  `PSDLayer(2n, 2N)⁺`, `GradientP(2n, 10n, tanh)⁻¹` and `GradientQ(2n, 10n, tanh)⁻¹`. Each encoder
+  layer is on the row of the decoder layer it inverts, joined to it by a dashed line, since the two
+  share their weights.
+
+* **The pendulum-autoencoder figures use the Julia logo colors, and the p_θ > 0 rotating family is
+  the rotating orange, dashed.** Librating orbits `lib` are Julia blue `4063D8` (was `3B75AF`), the
+  separatrix `sep` Julia red `CB3C33` (was `B03030`), networks and caps `net` Julia green `389826`
+  (was `4E9A4E`), as in the paper. Rotating orbits (`rot`, `C1701E`) and the lobe (`lobe`,
+  `FFD700`) have no Julia counterpart and keep their colors. The family R₊ (`up`, was purple
+  `7A5AA8`) is `C1701E`, the colour of `rot`: every curve drawn in `up` (orbits, levels, plot lines
+  and legend samples) is `densely dashed`, and its fills, hatching, marks and labels are orange. This
+  shows in `action-angle-chart`, `angle-atlas`, `atlas-vs-chart`, `branch-invariants`,
+  `covered-half`, `rotating-cap` and `upper-branch`; eight more figures define `up` and do not draw
+  it. In `rotating-cap` the curves of the right latent plane stay solid, as in the paper.
+  Fourteen figures are resynced with the paper's current sources at the same time; with
+  `magnetic-well` and `round-chart-area`, every figure of the topic that has a source in the paper
+  is pixel-identical to it in the light theme. Besides the colours, the resync brings bold panel labels; a solid separatrix in
+  `librating-area` and `rotating-area`, whose dashed orbit is now the p_θ > 0 one; `angle-atlas`
+  labels its orbits H = −0.7 and H = 2, and its charts V₁ and V₂,₁ are teal `2A8C82` and slate
+  `5D6B7A`; `three-cases` orders its panels as the chart r = e^(−p_θ), the round chart and the
+  decoder of the whole plane (caption updated); `three-charts` letters its panels (a)–(c) and draws
+  the stand-in level in the lobe in green; `cylinder-to-poloidal` shows M_a cut at p_θ = a with the
+  annulus A = {H ≤ 1.6} hatched in all three panels; `separatrix-limit-above` fills the band in the
+  lobe colour and adds a dashed orbit at H = 1.15; `banana-any-chart` fills its region `net!10`;
+  `rotating-cap` labels its caps "cap of R₋" and "cap of R₊".
 
 * **`figure_url(name; theme, format, dpi = nothing)` locates published figures.** Returns the URL
   of a figure in the `"light"` or `"dark"` theme, as `"pdf"`, `"svg"` or `"png"`. A PNG requires a
@@ -237,10 +289,9 @@ package's site.
   and in `magnetic-well`. The exact action J(H) is `fg` in `branch-invariants`,
   `threshold-actions-paper` and `threshold-actions-sep` (red stays for the separatrix), the H = 1
   line of `branch-invariants` is grey, and the ε* contours of `threshold-map` are greys, darker for
-  larger ε*, instead of purple, which is the branch R₊. `threshold-map` no longer marks the two
+  larger ε*, instead of purple. `threshold-map` no longer marks the two
   training grids, so the topic introduction no longer lists it among the figures drawn from the
-  training set. The patch V₁ of `angle-atlas` is blue (`#4063D8`) instead of teal, and the orbit R
-  of `action-angle-chart` and its label are in the rotating orange, while R₊ keeps purple.
+  training set. The orbit R of `action-angle-chart` and its label are in the rotating orange.
   `separatrix-limit-below` labels ℓ±, L, R± and the unstable equilibria P (red dots), and
   `separatrix-limit-above` labels ℓ±. The explanatory sentences inside `two-charts`,
   `upper-branch`, `pinched-pair`, `obstruction-cases`, `atlas-vs-chart`, `cylinder-to-poloidal`
