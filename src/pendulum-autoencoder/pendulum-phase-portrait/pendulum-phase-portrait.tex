@@ -6,10 +6,10 @@
 \usetikzlibrary{arrows.meta,decorations.markings,patterns,intersections}
 \usepgfplotslibrary{fillbetween}
 
-\definecolor{lib}{HTML}{3B75AF}
+\definecolor{lib}{HTML}{4063D8}
 \definecolor{rot}{HTML}{C1701E}
-\definecolor{sep}{HTML}{B03030}
-\definecolor{net}{HTML}{4E9A4E}
+\definecolor{sep}{HTML}{CB3C33}
+\definecolor{net}{HTML}{389826}
 
 \begin{document}
 \begin{tikzpicture}
@@ -30,8 +30,8 @@
     \addplot[lib,thick,domain=\ta:\tb]{-sqrt(max(0,2*(\H-cos(deg(x)))))};
   }
   % separatrix
-  \addplot[sep,very thick,dashed,domain=0:6.2832]{ 2*abs(sin(deg(x/2)))};
-  \addplot[sep,very thick,dashed,domain=0:6.2832]{-2*abs(sin(deg(x/2)))};
+  \addplot[sep,very thick,domain=0:6.2832]{ 2*abs(sin(deg(x/2)))};
+  \addplot[sep,very thick,domain=0:6.2832]{-2*abs(sin(deg(x/2)))};
   % rotating
   \foreach \H in {1.5,2.2}{
     \addplot[rot,thick,domain=0:6.2832]{ sqrt(2*(\H-cos(deg(x))))};

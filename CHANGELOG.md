@@ -10,6 +10,17 @@ package's site.
 
 ### Changed
 
+* **The last decoder layer of `sae-paper-architecture` is `GradientQ(2N, 10N, tanh)`, as in the
+  paper's revised figure.** The linear-wave experiment of the paper (arXiv:2312.10004) was re-run
+  with the decoder that `GeometricMachineLearning.SymplecticAutoencoder` builds with one output
+  layer, which upscales by `sympnet_upscale = 5` like every other gradient layer; the figure had
+  `GradientQ(2N, 2N, tanh)`. Nothing else in the figure changes.
+
+* **In `cylinder-to-poloidal` the far side is faded, no longer dashed, and the axis of revolution
+  is a thin solid line.** Dashes now mark only the rotating level with p_θ > 0; before, they
+  also marked the far side and the axis. The style `hidden` keeps the opacity 0.38 and drops its
+  dash pattern, so a curve keeps its own pattern behind the surface.
+
 * **The header of the `Documenter.yml` workflow is correct again.** It named an installer script
   that does not exist, a `DOCS_EXCEPTIONS` list that does not hold this repository, and the
   directories of a local checkout. It now says that the repository is in the `docs_additions` of
@@ -34,6 +45,47 @@ package's site.
   `FieldError`. Aqua 0.8.14 is the first release that reads `Core.methodtable` instead.
 
 ### New Features
+
+* **`round-chart-area` shows why a symplectic chart without a hole cannot hold a rotating orbit of
+  each family and the annulus between them.** New in the paper on symplectic autoencoders
+  (arXiv:2312.10004): the latent curves τ± of the orbits O±, traversed along the pendulum's flow,
+  are nested and run in opposite directions, so their signed areas have opposite signs. (a), (b)
+  The round chart's missing origin shifts them by ∓2πa, to J ∓ 2πa; the apex is labeled ν_a: 2πa,
+  the circle p_θ = a that the round chart contracts to it, of action 2πa. (c), (d) A decoder of the
+  whole plane, here with a cap C over O₊, would need the same area J for both; the arrow from (d) to
+  (c) is crossed out in red, since no such symplectic decoder exists. (e) The annulus on the cylinder cut
+  open along θ = 0: the circle p_θ = 0 divides it into two halves of area J, the equal actions of O₊
+  and O₋ along the flow.
+
+* **`sae-paper-left-inverse-architecture` shows the left-inverse symplectic autoencoder of the
+  paper's linear-wave experiment.** New in the paper on symplectic autoencoders
+  (arXiv:2312.10004), laid out like `sae-paper-architecture`: the decoder is that figure's, and
+  the encoder applies the inverses of its layers in reverse order, `GradientQ(2N, 10N, tanh)⁻¹`,
+  `PSDLayer(2n, 2N)⁺`, `GradientP(2n, 10n, tanh)⁻¹` and `GradientQ(2n, 10n, tanh)⁻¹`. Each encoder
+  layer is on the row of the decoder layer it inverts, joined to it by a dashed line, since the two
+  share their weights.
+
+* **The pendulum-autoencoder figures use the Julia logo colors, and the p_θ > 0 rotating family is
+  the rotating orange, dashed.** Librating orbits `lib` are Julia blue `4063D8` (was `3B75AF`), the
+  separatrix `sep` Julia red `CB3C33` (was `B03030`), networks and caps `net` Julia green `389826`
+  (was `4E9A4E`), as in the paper. Rotating orbits (`rot`, `C1701E`) and the lobe (`lobe`,
+  `FFD700`) have no Julia counterpart and keep their colors. The family R₊ (`up`, was purple
+  `7A5AA8`) is `C1701E`, the colour of `rot`: every curve drawn in `up` (orbits, levels, plot lines
+  and legend samples) is `densely dashed`, and its fills, hatching, marks and labels are orange. This
+  shows in `action-angle-chart`, `angle-atlas`, `atlas-vs-chart`, `branch-invariants`,
+  `covered-half`, `rotating-cap` and `upper-branch`; eight more figures define `up` and do not draw
+  it. In `rotating-cap` the curves of the right latent plane stay solid, as in the paper.
+  Fourteen figures are resynced with the paper's current sources at the same time; with
+  `magnetic-well` and `round-chart-area`, every figure of the topic that has a source in the paper
+  is pixel-identical to it in the light theme. Besides the colours, the resync brings bold panel labels; a solid separatrix in
+  `librating-area` and `rotating-area`, whose dashed orbit is now the p_θ > 0 one; `angle-atlas`
+  labels its orbits H = −0.7 and H = 2, and its charts V₁ and V₂,₁ are teal `2A8C82` and slate
+  `5D6B7A`; `three-cases` orders its panels as the chart r = e^(−p_θ), the round chart and the
+  decoder of the whole plane (caption updated); `three-charts` letters its panels (a)–(c) and draws
+  the stand-in level in the lobe in green; `cylinder-to-poloidal` shows M_a cut at p_θ = a with the
+  annulus A = {H ≤ 1.6} hatched in all three panels; `separatrix-limit-above` fills the band in the
+  lobe colour and adds a dashed orbit at H = 1.15; `banana-any-chart` fills its region `net!10`;
+  `rotating-cap` labels its caps "cap of R₋" and "cap of R₊".
 
 * **`figure_url(name; theme, format, dpi = nothing)` locates published figures.** Returns the URL
   of a figure in the `"light"` or `"dark"` theme, as `"pdf"`, `"svg"` or `"png"`. A PNG requires a
@@ -237,10 +289,9 @@ package's site.
   and in `magnetic-well`. The exact action J(H) is `fg` in `branch-invariants`,
   `threshold-actions-paper` and `threshold-actions-sep` (red stays for the separatrix), the H = 1
   line of `branch-invariants` is grey, and the ε* contours of `threshold-map` are greys, darker for
-  larger ε*, instead of purple, which is the branch R₊. `threshold-map` no longer marks the two
+  larger ε*, instead of purple. `threshold-map` no longer marks the two
   training grids, so the topic introduction no longer lists it among the figures drawn from the
-  training set. The patch V₁ of `angle-atlas` is blue (`#4063D8`) instead of teal, and the orbit R
-  of `action-angle-chart` and its label are in the rotating orange, while R₊ keeps purple.
+  training set. The orbit R of `action-angle-chart` and its label are in the rotating orange.
   `separatrix-limit-below` labels ℓ±, L, R± and the unstable equilibria P (red dots), and
   `separatrix-limit-above` labels ℓ±. The explanatory sentences inside `two-charts`,
   `upper-branch`, `pinched-pair`, `obstruction-cases`, `atlas-vs-chart`, `cylinder-to-poloidal`
@@ -301,6 +352,66 @@ package's site.
   in both panels, and its legend heads the areas A₊ instead of A. The light themes are
   pixel-identical to the paper's sources at 150 dpi, and `scripts/check-dark.jl` counts 0 dark
   pixels in each.
+
+* **The `pendulum-autoencoder` figures are resynced with the paper as of 2026-10-23, and
+  its six missing figures are added.** New: `levels-cases`, the three levels of chart learning (a
+  diffeomorphism onto all of ℝⁿ, one chart onto an open subset, an atlas) without and with
+  symplecticity, with the four cases placed on them, a cap from level (2) to level (1) and a
+  cut-off from level (3) to level (2) with symplecticity; `non-symplectic-chart`, the chart
+  r = e^(−p_θ) onto the punctured plane in the three steps of `cylinder-to-poloidal`, with its rotating
+  level solid on both sides of the zero section, a curve on the surface of revolution faded only where
+  the surface turns away from the viewer, and the surface filled as the union of its circles
+  (as of 2026-11-03); `capped-chart`,
+  the cylinder with a point added at p_θ = ∞ and its chart onto a disk, laid out as the round chart;
+  `one-point-compactification`, the plane and the sphere by stereographic projection;
+  `cap-contraction`, why the disk inside a closed latent curve decodes onto a cap; and
+  `latent-homotopy`, the contraction of a closed latent curve on the parameter annulus, in the latent
+  plane and in ℝ⁴. All six are analytic or schematic. Resynced: the panel letters are bold in every
+  figure of the topic, and `three-charts` letters its panels (a)–(c) instead of (i)–(iii). The
+  separatrix is solid in `pendulum-phase-portrait`, `librating-area` and `rotating-area`, and
+  `rotating-area` dashes the orbit with p_θ > 0 instead of the one with p_θ < 0. Orbits with
+  p_θ > 0 are drawn in `up`, the rotating orange, dashed, in `action-angle-chart`, `angle-atlas`,
+  `rotating-cap` and `round-chart-to-target`; `angle-atlas` labels its orbits by their energies H = −0.7 and H = 2 and
+  shades its charts teal and slate. `three-cases` orders its panels as the paper does: (a) the chart
+  r = e^(−p_θ), (b) the round chart, (c) a symplectic decoder of the whole plane.
+  `cylinder-to-poloidal` draws a p_θ scale with 0 and a beside panel (a) instead of labelling
+  the radii √(2a). `separatrix-limit-above` shades the band between the branches as the lobe K
+  (`lobe!50!bg`) and draws a rotating level above it; `obstruction-cases` labels K; `three-charts`
+  draws the stand-in for R₊ in the lobe in green (`net`), labelled "level in K"; `banana-any-chart`
+  tints its region green (`net!10!bg`); `branch-invariants` labels the area 16. `threshold-map` is
+  regenerated: its contours now end on the axis. Captions say that a decoder "parametrizes" a set
+  instead of being "exact" on it. `banana-any-chart` and `three-charts` now define the colour `net`,
+  which their sources used without defining it. The light themes of the 24 figures are
+  pixel-identical to the paper's sources at 150 dpi, and `scripts/check-dark.jl` counts 0 dark pixels in each.
+
+* **`morse-saddle`, `morse-loops` and `morse-figure-eight` add the Morse lemma at a saddle to
+  `pendulum-autoencoder`, and `pinched-pair` keeps only its nested panel.** `morse-saddle` is the
+  graph of y₁² − y₂², the hyperbolic paraboloid, with the horizontal plane at the saddle's height,
+  which cuts it in the two lines y₂ = ±y₁ crossing transversally at P; the levels just below and
+  above are drawn in blue and orange, on the graph and dashed in the plane. It is panel (a) of a
+  figure whose panels (b) and (c) are `morse-loops`: the level set near P as the preimage of the two
+  lines under the Morse chart, inside its neighborhood N_P, with its four half-branches labelled B₁,
+  …, B₄ counterclockwise, and the half-branches joined, adjacent ones in pairs, into two nested loops
+  with the crescent U and the lobe K. The side-by-side case, which the pendulum's layout excludes,
+  is `morse-figure-eight`: (a) the same half-branches joined into a figure-eight, (b) its two disks
+  each enclosing 8, drawn with a corner at P. That panel replaces panel (a) of `pinched-pair`, which
+  now shows only the nested case, without a panel letter, drawn with the same corner at P
+  instead of two tangent circles. All three new figures are analytic or
+  schematic. The light themes of `morse-loops`, `morse-figure-eight` and `pinched-pair` are
+  pixel-identical to the paper's sources at 150 dpi; that of `morse-saddle` is identical up to a
+  difference of one 8-bit level in the shading of the surface, whose grey colormap is `fg!20!bg` to
+  `fg!4!bg` instead of RGB 205 to 245. `scripts/check-dark.jl` counts 0 dark pixels in each.
+
+* **`encoded-curves` and `two-charts-reduced` complete `pendulum-autoencoder`.** `encoded-curves` is
+  the encoder panel of `two-charts`: a librating orbit, the separatrix images, which meet at the
+  image of the unstable equilibrium, and a rotating orbit under the encoder of the network trained
+  on reconstruction, with the lobe between the separatrix images. `two-charts-reduced` sets the
+  cylinder and its angular chart beside the reduced model of the network trained by vector-field
+  learning: the separatrix of the reduced model, traced as the two homoclinic orbits of its saddle,
+  the lobe with a magnified window, and the reduced orbits of the encoded states at H = 0 and H = 1.4.
+  Both draw measurements on trained weights in a generated block, and the topic introduction lists
+  them. They are the last figures of the paper's companion note that were not in the topic; the
+  note no longer draws them itself.
 
 * **A topic page can open with a tracked introduction.** `docs/make.jl` writes
   `docs/topic-intros/<topic>.md`, where it exists, between the page's heading and its figures; the

@@ -6,10 +6,10 @@
 \usetikzlibrary{arrows.meta,decorations.markings,patterns,intersections}
 \usepgfplotslibrary{fillbetween}
 
-\definecolor{lib}{HTML}{3B75AF}
+\definecolor{lib}{HTML}{4063D8}
 \definecolor{rot}{HTML}{C1701E}
-\definecolor{sep}{HTML}{B03030}
-\definecolor{net}{HTML}{4E9A4E}
+\definecolor{sep}{HTML}{CB3C33}
+\definecolor{net}{HTML}{389826}
 
 \begin{document}
 \begin{tikzpicture}[baseline]
@@ -17,7 +17,7 @@
   xtick={0,3.1416,6.2832},xticklabels={$0$,$\pi$,$2\pi$},
   xlabel={$\theta$},ylabel={$p_\theta$},axis lines=left,axis line style={fg},
   title style={at={(0.5,0)},anchor=north,yshift=-3.5em},   % panel label below the panel
-  title={\small (c)},
+  title={\small\textbf{(c)}},
   every axis plot/.append style={smooth,samples=200}]
   \addplot[sep,very thick,name path=U,domain=0:6.2832]{ 2*abs(sin(deg(x/2)))};
   \addplot[sep,very thick,name path=L,domain=0:6.2832]{-2*abs(sin(deg(x/2)))};
