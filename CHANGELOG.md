@@ -21,6 +21,12 @@ package's site.
   also marked the far side and the axis. The style `hidden` keeps the opacity 0.38 and drops its
   dash pattern, so a curve keeps its own pattern behind the surface.
 
+* **The header of the `Documenter.yml` workflow is correct again.** It named an installer script
+  that does not exist, a `DOCS_EXCEPTIONS` list that does not hold this repository, and the
+  directories of a local checkout. It now says that the repository is in the `docs_additions` of
+  the harness profile, which `harness workflows --apply` and `verify-workflows.jl` both read, and
+  it names the template in the ResearchHarness. Comments only; the workflow does not change.
+
 * **Julia 1.12 is the floor** (`[compat] julia = "1.12"`). This version does not install on
   Julia 1.11 or earlier. The package's code has no version-conditional branch and no workaround
   for an older Julia, so nothing is deleted.
@@ -32,6 +38,11 @@ package's site.
   The test convention keeps a test file at the top level of `test/` only where it mirrors
   `src/<name>.jl`, and there is no `src/epoch.jl`. The function is in `src/build.jl`, whose mirror
   `test/build.jl` already holds the tests of `build`.
+
+* **The test dependency Aqua has the floor 0.8.14** (`Aqua = "0.8.14"` in `test/Project.toml`).
+  CI's Downgrade job runs the tests at the `[compat]` lower bounds. Aqua 0.8.0 to 0.8.13 read the
+  `mt` field of `Core.TypeName`, which Julia 1.12 does not have, so the piracy check throws a
+  `FieldError`. Aqua 0.8.14 is the first release that reads `Core.methodtable` instead.
 
 ### New Features
 
