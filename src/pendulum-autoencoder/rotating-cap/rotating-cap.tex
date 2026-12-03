@@ -5,7 +5,7 @@
 
 \definecolor{rot}{HTML}{C1701E}
 \definecolor{net}{HTML}{389826}
-\definecolor{up}{HTML}{9558B2}
+\definecolor{up}{HTML}{C1701E}   % the p_theta > 0 rotating family: rot, dashed where it is a curve
 
 % The encodings that parametrize the two rotating families,
 % laid out as angle-atlas: M on top, in the same projection, the charts
@@ -46,10 +46,10 @@
 \newcommand{\circleat}[2]{\draw[#1] plot[domain=-180:180,samples=120,smooth] ({cylx(\x)},{cyly(\x,#2)});}
 % the orbits at H = 2 and 4 on the side #1 = -1 (family (ii)) or +1 (family (iii))
 \newcommand{\orbits}[1]{%
-  \ifnum#1=1\def\orbitcolor{up}\else\def\orbitcolor{rot}\fi
+  \ifnum#1=1\def\orbitcolor{up}\def\orbitdash{densely dashed}\else\def\orbitcolor{rot}\def\orbitdash{solid}\fi
   \foreach \H/\w in {2/very thick,4/thick}{
-    \draw[\orbitcolor,\w] plot[domain=-120:60,samples=70,smooth] ({cylx(\x)},{cyly(\x,#1*orb(\x,\H))});
-    \draw[\orbitcolor,\w,hidden] plot[domain=60:240,samples=70,smooth] ({cylx(\x)},{cyly(\x,#1*orb(\x,\H))});}}
+    \draw[\orbitcolor,\w,\orbitdash] plot[domain=-120:60,samples=70,smooth] ({cylx(\x)},{cyly(\x,#1*orb(\x,\H))});
+    \draw[\orbitcolor,\w,\orbitdash,hidden] plot[domain=60:240,samples=70,smooth] ({cylx(\x)},{cyly(\x,#1*orb(\x,\H))});}}
 % the cylinder's outline between the heights #1 < #2, and its cut at #3 (dotted)
 \newcommand{\outline}[3]{%
   \draw[fg!25!bg] ({-\cylR},{\cylS*(#1)}) -- ({-\cylR},{\cylS*(#2)});
@@ -92,7 +92,7 @@
   \band{up!16!bg}{-120}{60}{\pb}{\cylP}
   \outline{-\cylP}{\cylP}{\cylP}
   \circleat{fg!25!bg,densely dotted}{-\cylP}
-  \foreach \p/\c in {-\pb/rot!55!fg,\pb/up!70!fg}{
+  \foreach \p/\c in {-\pb/rot!55!fg,\pb/rot!55!fg}{
     \draw[\c,densely dashed] plot[domain=-120:60,samples=60,smooth] ({cylx(\x)},{cyly(\x,\p)});
     \draw[\c,hidden] plot[domain=60:240,samples=60,smooth] ({cylx(\x)},{cyly(\x,\p)});}
   \orbits{-1}
@@ -115,7 +115,7 @@
   \outline{-\cylP}{-\pb}{-\cylP}
   \capdome{-\pb}{1}
   \orbits{-1}
-  \node[lab,net!70!fg] at (0,{\cylS*(-\pb)+0.45}) {cap of (ii)};
+  \node[lab,net!70!fg] at (0,{\cylS*(-\pb)+0.45}) {cap of $R_-$};
   \node[font=\small,anchor=north east] at (-0.15,-2.05) {$\Psi^\mathrm{dec}_-(\mathbb{R}^2)$};
 \end{scope}
 % family (iii): M above p_theta = 1.05, closed below by the cap of (iii)
@@ -124,7 +124,7 @@
   \outline{\pb}{\cylP}{\cylP}
   \capdome{\pb}{-1}
   \orbits{1}
-  \node[lab,net!70!fg] at (0,{\cylS*\pb-0.45}) {cap of (iii)};
+  \node[lab,net!70!fg] at (0,{\cylS*\pb-0.45}) {cap of $R_+$};
   \node[font=\small,anchor=north] at (0,-0.55) {$\Psi^\mathrm{dec}_+(\mathbb{R}^2)$};
 \end{scope}
 

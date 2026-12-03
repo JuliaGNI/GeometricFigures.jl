@@ -22,8 +22,8 @@
   \addplot[draw=none,name path=Z,domain=0:6.2832]{0};
   \addplot[rot!25!bg]fill between[of=R and Z];
   % The lower curve is the other rotating orbit at this energy, turning the other way. It is
-  % not the lower edge of the shaded region, and it is dashed so the eye does not pair the
-  % two curves into one loop.
+  % not the lower edge of the shaded region; the upper curve, an orbit of the p_theta > 0
+  % family, is dashed, so the eye does not pair the two curves into one loop.
   \addplot[rot,thick,domain=0:6.2832]{-sqrt(2*(1.5-cos(deg(x))))};
   \addplot[sep,very thick,domain=0:6.2832]{ 2*abs(sin(deg(x/2)))};
   \addplot[sep,very thick,domain=0:6.2832]{-2*abs(sin(deg(x/2)))};

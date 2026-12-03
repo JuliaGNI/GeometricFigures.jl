@@ -5,9 +5,9 @@
 
 \definecolor{lib}{HTML}{4063D8}
 \definecolor{rot}{HTML}{C1701E}
-\definecolor{up}{HTML}{9558B2}
+\definecolor{up}{HTML}{C1701E}   % the p_theta > 0 rotating family: rot, dashed where it is a curve
 \definecolor{chL}{HTML}{2A8C82}   % angular-chart patch, distinct from librating blue
-\definecolor{chA}{HTML}{5D6B7A}   % V_{2,1} slate, distinct from the p_theta>0 purple
+\definecolor{chA}{HTML}{5D6B7A}   % V_{2,1} slate
 \definecolor{chB}{HTML}{B0507A}
 
 % ---------------------------------------------------------------------------
@@ -100,7 +100,7 @@
   \draw[#1!80!fg] ({chx(#4-60,#2)},{chy(\pzero)}) -- ({chx(#4-60,#2)},{chy(\pone)});
   \draw[#1,dash pattern=on 2pt off 1.5pt]
     ({chx(#3,#2)},{chy(\pzero)}) rectangle ({chx(#4,#2)},{chy(\pone)});
-  \draw[up,very thick] plot[domain=#3:#4,samples=80,smooth] ({chx(\x,#2)},{chy(orb(\x))});
+  \draw[up,very thick,densely dashed] plot[domain=#3:#4,samples=80,smooth] ({chx(\x,#2)},{chy(orb(\x))});
   \draw[up,fill=bg] ({chx(#3,#2)},{chy(orb(#3))}) circle (1.6pt);
   \draw[up,fill=bg] ({chx(#4,#2)},{chy(orb(#4))}) circle (1.6pt);
   \node[lab,fill=bg,inner sep=0.8pt] at ({chx(#3+30,#2)},{chy(\pzero)+0.17}) {#5};
@@ -135,7 +135,7 @@
 \patchside{chA,hidden,opacity=0.6}{120}{\pzero}{\pone}
 \patchside{chB,hidden,opacity=0.6}{60}{\pzero}{\pone}
 \patchside{chL,hidden,opacity=0.6}{90}{-\plib}{\plib}
-\orbarc{up,thick,hidden,opacity=0.55}{60}{240}
+\orbarc{up,thick,densely dashed,hidden,opacity=0.55}{60}{240}
 
 % in front
 \patchfill{chA,opacity=0.22}{-120}{60}{\pzero}{\pone}
@@ -148,7 +148,7 @@
 \patchside{chB}{-60}{\pzero}{\pone}
 \patchfill{pattern=north east lines,pattern color=fg!70!bg}{-120}{-60}{\pzero}{\pone}
 \patchside{chL}{-90}{-\plib}{\plib}
-\orbarc{up,very thick}{-120}{60}
+\orbarc{up,very thick,densely dashed}{-120}{60}
 \libloop{fill=lib!30!bg,fill opacity=0.6}
 \libloop{draw=lib,very thick}
 \fill[lib] ({cylx(0)},{cyly(0,0)}) circle (1.3pt);

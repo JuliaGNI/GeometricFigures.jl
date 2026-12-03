@@ -9,7 +9,7 @@
 \definecolor{rot}{HTML}{C1701E}
 \definecolor{sep}{HTML}{CB3C33}
 \definecolor{net}{HTML}{389826}
-\definecolor{up}{HTML}{9558B2}
+\definecolor{up}{HTML}{C1701E}   % the p_theta > 0 rotating family: rot, dashed where it is a curve
 
 % The cylinder in the projection and with the conventions of
 % pendulum-solution-manifold -- u = theta - pi, so u=0 (the stable equilibrium) is at
@@ -55,7 +55,7 @@
     plot[domain=90:270,samples=140,smooth] ({cylx(\x)},{cyly(\x,-cylorb(\x,1.0))});
   \draw[rot,thick,hidden]
     plot[domain=90:270,samples=110,smooth] ({cylx(\x)},{cyly(\x,-cylorb(\x,1.60))});
-  \draw[up,thick,hidden]
+  \draw[up,thick,densely dashed,hidden]
     plot[domain=90:270,samples=110,smooth] ({cylx(\x)},{cyly(\x,cylorb(\x,1.60))});
 
   % --- near side ------------------------------------------------------------
@@ -70,7 +70,7 @@
     plot[domain=-90:90,samples=110,smooth] ({cylx(\x)},{cyly(\x,cylorb(\x,1.0))});
   \draw[sep,very thick]
     plot[domain=-90:90,samples=110,smooth] ({cylx(\x)},{cyly(\x,-cylorb(\x,1.0))});
-  \draw[up,thick] plot[domain=-90:90,samples=80,smooth] ({cylx(\x)},{cyly(\x,cylorb(\x,1.60))});
+  \draw[up,thick,densely dashed] plot[domain=-90:90,samples=80,smooth] ({cylx(\x)},{cyly(\x,cylorb(\x,1.60))});
   \draw[rot,thick] plot[domain=-90:90,samples=80,smooth] ({cylx(\x)},{cyly(\x,-cylorb(\x,1.60))});
   \draw[rot,thick] plot[domain=-90:90,samples=80,smooth] ({cylx(\x)},{cyly(\x,-cylorb(\x,2.60))});
 
