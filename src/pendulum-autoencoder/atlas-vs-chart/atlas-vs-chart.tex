@@ -9,7 +9,7 @@
 \definecolor{rot}{HTML}{C1701E}
 \definecolor{sep}{HTML}{CB3C33}
 \definecolor{net}{HTML}{389826}
-\definecolor{up}{HTML}{9558B2}
+\definecolor{up}{HTML}{C1701E}   % the p_theta > 0 rotating family: rot, dashed where it is a curve
 \definecolor{lobe}{HTML}{FFD700}   % the lobe K (here its encoded counterpart), as (:gold, 0.5) in the generated plots: fill lobe!50
 
 % ---------------------------------------------------------------------------
@@ -102,8 +102,8 @@
 \begin{scope}[shift={(\ax,2.75)}]
   \fill[up!16!bg] (0,0) circle ({arad(17.701)});
   \fill[bg] (0,0) circle ({arad(8)});
-  \draw[up,orbit] (0,0) circle ({arad(10.935)});
-  \draw[up,orbit] (0,0) circle ({arad(17.701)});
+  \draw[up,orbit,densely dashed] (0,0) circle ({arad(10.935)});
+  \draw[up,orbit,densely dashed] (0,0) circle ({arad(17.701)});
   \draw[notin] (0,0) circle ({arad(8)});
   \node[say,up] at (-1.35,0)
     {$R_+$};

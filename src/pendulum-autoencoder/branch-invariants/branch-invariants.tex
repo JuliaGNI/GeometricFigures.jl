@@ -9,7 +9,7 @@
 \definecolor{rot}{HTML}{C1701E}
 \definecolor{sep}{HTML}{CB3C33}
 \definecolor{net}{HTML}{389826}
-\definecolor{up}{HTML}{9558B2}
+\definecolor{up}{HTML}{C1701E}   % the p_theta > 0 rotating family: rot, dashed where it is a curve
 
 % The two panels share an $H$ axis and are drawn on different $y$ scales on
 % purpose: the branch the data cover lives near 15, the branch they do not
@@ -132,7 +132,7 @@
   every axis plot/.append style={thick}]
 
   \addplot[fg!35!bg,forget plot] coordinates {(-0.55,0)(2.30,0)};
-  \addplot[up,mark=triangle*,mark size=1.6,forget plot] coordinates {\upnet};
+  \addplot[up,densely dashed,every mark/.append style={solid},mark=triangle*,mark size=1.6,forget plot] coordinates {\upnet};
   \addplot[up,dotted,forget plot] coordinates {(1.0,\limgp)(1.001,\limgp)};
   \addplot[up,only marks,mark=o,mark size=2.2,forget plot] coordinates {(1.0,\limgp)};
 
