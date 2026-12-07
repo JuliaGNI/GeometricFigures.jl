@@ -404,7 +404,7 @@ engine = "pdflatex"
 [[figure]]
 name = "noninjective-map"
 topic = "pendulum-autoencoder"
-caption = "A symplectic map without a global inverse, hence not a symplectomorphism: F(I, θ) = √(2I) (cos θ, sin θ) on the half-plane I > 0 maps two points 2π apart onto one point w, and no symplectic diffeomorphism approximates it on disks about them."
+caption = "A symplectic map without a global inverse, hence not a symplectomorphism: the round chart F(θ, p_θ) = √(2(a − p_θ)) (−cos θ, −sin θ) with θ in ℝ maps two points 2π apart, and disks about them, onto one point w and one neighbourhood of it, so no symplectic diffeomorphism approximates it on the disks."
 engine = "xelatex"
 
 [[figure]]
