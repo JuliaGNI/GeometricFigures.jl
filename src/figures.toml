@@ -402,6 +402,12 @@ caption = "Why a symplectic decoder preserves the action of every closed latent 
 engine = "pdflatex"
 
 [[figure]]
+name = "noninjective-map"
+topic = "pendulum-autoencoder"
+caption = "A symplectic map without a global inverse, hence not a symplectomorphism: F(I, θ) = √(2I) (cos θ, sin θ) on the half-plane I > 0 maps two points 2π apart onto one point w, and no symplectic diffeomorphism approximates it on disks about them."
+engine = "xelatex"
+
+[[figure]]
 name = "cylinder-to-poloidal"
 topic = "pendulum-autoencoder"
 caption = "The pendulum's cut-off cylinder mapped to a planar chart, with librating orbits, the separatrix branches and a rotating level."

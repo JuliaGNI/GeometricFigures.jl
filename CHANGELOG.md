@@ -302,6 +302,18 @@ package's site.
   pixel-identical to the paper's sources at 150 dpi, and `scripts/check-dark.jl` counts 0 dark
   pixels in each.
 
+* **`noninjective-map` draws a symplectic map without a global inverse.** It is new in the topic
+  `pendulum-autoencoder`. The action–angle map F(I, θ) = √(2I) (cos θ, sin θ) on the half-plane
+  I > 0 has a symplectic Jacobian everywhere, so it is invertible near every point, but it maps two
+  points 2π apart onto one point w; it is a symplectic map and not a symplectomorphism, which is a
+  diffeomorphism by definition. Panel (a) draws the half-plane with the two points and disjoint
+  disks about them, panel (b) the circle that F maps their line onto and the two images, which
+  overlap about w, so no symplectic diffeomorphism approximates F on the disks. It is derived from
+  `latent-invariant`: its tinted panels, the labelled map arrow, the points, the font and the panel
+  labels. It compiles with `xelatex`, as its original does, and is analytic: no trained weights or
+  training data enter it. The light theme is pixel-identical to the paper's source at 150 dpi, and
+  `scripts/check-dark.jl` counts 0 dark pixels.
+
 * **A topic page can open with a tracked introduction.** `docs/make.jl` writes
   `docs/topic-intros/<topic>.md`, where it exists, between the page's heading and its figures; the
   file is outside `docs/src/`, so Documenter does not publish it as a page of its own. The
