@@ -60,9 +60,10 @@ function compile(f::Figure, theme::AbstractString, workdir::AbstractString)
     script = joinpath(workdir, f.name * ".jl")
     if isfile(script)
         try
-            # `Module()` lacks the `eval` and `include` that a `module` block defines.
+            # Before Julia 1.14, `Module()` lacks the `eval` and `include` that a `module` block
+            # defines; from 1.14 on, it binds both, and a second definition throws.
             m = Module()
-            Core.eval(m,
+            isdefined(m, :include) || Core.eval(m,
                 quote
                     eval(x) = Core.eval($m, x)
                     include(path) = Base.include($m, path)
