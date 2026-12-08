@@ -33,6 +33,11 @@ package's site.
   `mt` field of `Core.TypeName`, which Julia 1.12 does not have, so the piracy check throws a
   `FieldError`. Aqua 0.8.14 is the first release that reads `Core.methodtable` instead.
 
+* **A figure's script runs on Julia 1.14.** From 1.14 on, `Module()` binds its own `eval` and
+  `include`, so the definitions that `compile` added for 1.12 and 1.13 threw "cannot define
+  function eval; it already has a value", and every figure with a script failed to build.
+  `compile` now adds them only where the new module lacks `include`.
+
 ### New Features
 
 * **`figure_url(name; theme, format, dpi = nothing)` locates published figures.** Returns the URL
