@@ -1,0 +1,54 @@
+\documentclass[crop,tikz,11pt]{standalone}
+\usepackage{geometricfigures}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,decorations.markings}
+
+% Why no symplectic diffeomorphism approximates a symplectic map without a global inverse: the
+% round chart F(theta, p_theta) = sqrt(2 (a - p_theta)) (-cos theta, -sin theta) with theta read in
+% R, on the half-plane U = {p_theta < a}. (a) U, the line R x {p_theta} (dotted), two of its points
+% x_1 and x_2 = x_1 + (2 pi, 0) with the same image, and disjoint disks B_1, B_2 about them.
+% (b) The image: F maps the line onto the circle of radius sqrt(2 (a - p_theta)) (dotted), x_1 and
+% x_2 at theta = 0 and 2 pi onto one point w = (-r, 0), and B_1, B_2 onto one and the same
+% neighbourhood of w, since B_2 = B_1 + (2 pi, 0); a map close enough to F maps both disks over w
+% as well, so it is not injective. Schematic.
+% Derived from latent-invariant: its tinted R^2 panels, the labelled map arrow between panels, the
+% points, the font and the panel labels.
+
+\begin{document}
+\begin{tikzpicture}[>=Stealth,
+  lab/.style={font=\footnotesize,inner sep=1.5pt}]
+
+% ================================================================ (a) the half-plane
+\begin{scope}
+  \fill[fg!4!bg] (-1.7,-1.5) rectangle (1.7,1.5);
+  \node[lab,anchor=north west] at (-1.7,1.5) {$U$};
+  \draw[fg!45!bg,thick,dotted] (-1.7,0) -- (1.7,0);
+  \draw[mblue,thick,fill=mblue!25!bg] (-0.8,0) circle (0.38);
+  \draw[morange,thick,fill=morange!25!bg] (0.8,0) circle (0.38);
+  \fill (-0.8,0) circle (1.3pt) node[lab,anchor=north west] {$x_1$};
+  \fill (0.8,0) circle (1.3pt) node[lab,anchor=north west] {$x_2$};
+  \node[lab,mblue!80!fg,anchor=south] at (-0.8,0.4) {$B_1$};
+  \node[lab,morange!80!fg,anchor=south] at (0.8,0.4) {$B_2$};
+  \draw[|<->|,fg!60!bg] (-0.8,-0.75) -- node[lab,fg,anchor=north] {$2\pi$} (0.8,-0.75);
+  \node[lab,anchor=south east] at (1.7,-1.5) {$\theta$};
+\end{scope}
+\draw[->,thick,fg!60!bg] (1.95,0) -- node[above,lab,fg] {$F$} (3.25,0);
+
+% ================================================================ (b) the image
+\begin{scope}[shift={(5.1,0)}]
+  \fill[fg!4!bg] (-1.7,-1.5) rectangle (1.7,1.5);
+  \node[lab,anchor=north west] at (-1.7,1.5) {$\mathbb{R}^2$};
+  \draw[fg!45!bg,thick,dotted] (0,0) circle (1.0);
+  \fill[mblue!25!bg] (-1.0,0) ellipse (0.3 and 0.45);
+  \fill[morange!25!bg,fill opacity=0.6] (-1.0,0) ellipse (0.3 and 0.45);
+  \draw[mblue,thick] (-1.0,0) ellipse (0.3 and 0.45);
+  \draw[morange,thick,dashed] (-1.0,0) ellipse (0.3 and 0.45);
+  \fill (-1.0,0) circle (1.3pt) node[lab,anchor=west,xshift=1pt] {$w$};
+  \node[lab,anchor=north west,fill=fg!4!bg] at (-1.65,-0.5) {$F(B_1)=F(B_2)$};
+  \fill (0,0) circle (1pt);
+\end{scope}
+
+\node[font=\footnotesize] at (0,-1.95) {(a)};
+\node[font=\footnotesize] at (5.1,-1.95) {(b)};
+\end{tikzpicture}
+\end{document}
