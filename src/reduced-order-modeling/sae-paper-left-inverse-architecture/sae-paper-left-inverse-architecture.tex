@@ -1,0 +1,59 @@
+\documentclass[crop, tikz]{standalone}
+
+\usepackage{geometricfigures}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[mode=buildnew]{standalone}
+
+\usepackage{xcolor}
+
+
+\usetikzlibrary{positioning}
+\usetikzlibrary{calc}
+\usetikzlibrary{fit}
+
+% The left-inverse SAE of the linear-wave experiment, laid out like sae-paper-architecture: the
+% encoder rises on the left, the decoder descends on the right, and each encoder layer is on the
+% row of the decoder layer it inverts, with which it shares its weights.
+\begin{document}
+\begin{tikzpicture}[module/.style={draw=onfill, very thick, rounded corners, minimum width=15ex, text=onfill},
+    gradient/.style={module, fill=mgreen!50},
+    psd/.style={module, fill=mblue!50},
+    arrow/.style={-stealth, thick, rounded corners},
+    tied/.style={densely dashed, thick},
+]
+\node (input) {Input};
+\node[above of=input, gradient, align=center, yshift=.6cm] (e1) {$\texttt{GradientQ(2N, 10N, tanh)}^{-1}$};
+\node[above of=e1, psd, align=center] (e2) {$\texttt{PSDLayer(2n, 2N)}^{+}$};
+\node[above of=e2, gradient, align=center] (e3) {$\texttt{GradientP(2n, 10n, tanh)}^{-1}$};
+\node[above of=e3, gradient, align=center] (e4) {$\texttt{GradientQ(2n, 10n, tanh)}^{-1}$};
+
+\node[right of=input, xshift=7.5cm] (output) {Output};
+\node[above of=output, gradient, yshift=.6cm] (d4) {\texttt{GradientQ(2N, 10N, tanh)}};
+\node[above of=d4, psd] (d3) {\texttt{PSDLayer(2n, 2N)}};
+\node[above of=d3, gradient] (d2) {\texttt{GradientP(2n, 10n, tanh)}};
+\node[above of=d2, gradient] (d1) {\texttt{GradientQ(2n, 10n, tanh)}};
+
+\draw[arrow] (e1) -- (e2);
+\draw[arrow] (e2) -- (e3);
+\draw[arrow] (e3) -- (e4);
+
+\draw[arrow] (d1) -- (d2);
+\draw[arrow] (d2) -- (d3);
+\draw[arrow] (d3) -- (d4);
+
+\node[fit=(e1)(e2)(e3)(e4), draw, ultra thick, rounded corners, label=left:$\mathcal{P}$] (encoder) {};
+\node[fit=(d1)(d2)(d3)(d4), draw, ultra thick, rounded corners, label=right:$\mathcal{R}$] (decoder) {};
+
+\foreach \e/\d in {e1/d4, e2/d3, e3/d2, e4/d1}
+    \draw[tied] (\e.east) -- (\d.west);
+\node[above=1pt] at ($(e4.east)!.5!(d1.west)$) {\small same weights};
+
+\coordinate[above of=e4] (e4_above);
+\coordinate[above of=d1] (d1_above);
+\draw[arrow] (encoder.north) -- (e4_above) -- (d1_above) -- (decoder.north);
+\draw[arrow] (input) -- (encoder);
+\draw[arrow] (decoder) -- (output);
+
+\end{tikzpicture}
+\end{document}

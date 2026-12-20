@@ -5,11 +5,11 @@
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{arrows.meta,decorations.markings,patterns,intersections}
 
-\definecolor{lib}{HTML}{3B75AF}
+\definecolor{lib}{HTML}{4063D8}
 \definecolor{rot}{HTML}{C1701E}
-\definecolor{sep}{HTML}{B03030}
-\definecolor{net}{HTML}{4E9A4E}
-\definecolor{up}{HTML}{7A5AA8}
+\definecolor{sep}{HTML}{CB3C33}
+\definecolor{net}{HTML}{389826}
+\definecolor{up}{HTML}{C1701E}   % the p_theta > 0 rotating family: rot, dashed where it is a curve
 
 % The two panels share an $H$ axis and are drawn on different $y$ scales on
 % purpose: the branch the data cover lives near 15, the branch they do not
@@ -111,7 +111,8 @@
   \addlegendentry{angular action $\oint p_\theta\,d\theta$}
   \addplot[fg,mark=*,mark size=1.2,forget plot] coordinates {\rotact};
   \addplot[fg,dotted,forget plot] coordinates {(0.9,14.6409)(1.0,16.0)};
-  \addplot[fg,only marks,mark=o,mark size=2.2,forget plot] coordinates {(1.0,16.0)(1.0,8.0)};
+  \addplot[fg,only marks,mark=o,mark size=2.8,forget plot] coordinates {(1.0,16.0)(1.0,8.0)};
+  \node[anchor=west,font=\small,fill=bg,inner sep=1pt] at (axis cs:1.06,16) {$16$};
 
   \addplot[net,mark=square*,mark size=1.1] coordinates {\libnet};
   \addlegendentry{latent $\oint z_p\,dz_q$, librating and $p_\theta<0$}
@@ -132,7 +133,7 @@
   every axis plot/.append style={thick}]
 
   \addplot[fg!35!bg,forget plot] coordinates {(-0.55,0)(2.30,0)};
-  \addplot[up,mark=triangle*,mark size=1.6,forget plot] coordinates {\upnet};
+  \addplot[up,densely dashed,every mark/.append style={solid},mark=triangle*,mark size=1.6,forget plot] coordinates {\upnet};
   \addplot[up,dotted,forget plot] coordinates {(1.0,\limgp)(1.001,\limgp)};
   \addplot[up,only marks,mark=o,mark size=2.2,forget plot] coordinates {(1.0,\limgp)};
 

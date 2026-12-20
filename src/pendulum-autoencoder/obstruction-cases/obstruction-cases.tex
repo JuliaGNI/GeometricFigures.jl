@@ -5,12 +5,12 @@
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{arrows.meta,decorations.markings,patterns,intersections,calc}
 
-\definecolor{lib}{HTML}{3B75AF}
+\definecolor{lib}{HTML}{4063D8}
 \definecolor{rot}{HTML}{C1701E}
-\definecolor{sep}{HTML}{B03030}
+\definecolor{sep}{HTML}{CB3C33}
 \definecolor{lobe}{HTML}{FFD700}   % the lobe K, as (:gold, 0.5) in the generated plots: fill lobe!50
-\definecolor{net}{HTML}{4E9A4E}
-\definecolor{up}{HTML}{7A5AA8}
+\definecolor{net}{HTML}{389826}
+\definecolor{up}{HTML}{C1701E}   % the p_theta > 0 rotating family: rot, dashed where it is a curve
 
 % ---------------------------------------------------------------------------
 % The nesting argument, drawn. This is a schematic -- round circles
@@ -68,6 +68,7 @@
   \draw[sep!60!bg,line width=0.4pt] (0.62,0.42) -- (1.30,0.06);
   \node[tag,sep,anchor=west]  at (1.28,0.02) {$\gamma_+$};
   \node[tag,lib]              at (0,2.60) {$U$};
+  \node[tag] at (0,0.70) {$K$};
   \node[tag,rot,anchor=south east] at (-1.75,3.55) {rotating};
 
   \draw[->,rot!70!bg,line width=0.5pt] (1.62,3.86) -- (2.02,4.20);
