@@ -8,6 +8,47 @@ package's site.
 
 ## [Unreleased] — targeting 0.1.0
 
+### Added
+
+* **`manifold-tangent-space` (topic `optimizers`): one geodesic gradient step, a manifold
+  $\mathcal{N}$, its tangent space at the iterate $Y^k$, and the geodesic $\gamma_\mathcal{N}(s;W)$
+  with its velocity $W$ at $Y^k$.** It is `manifold-optimization-motivation` (Figure 1 of
+  arXiv:2305.16901) without its two boxes "Physical Constraints" and "Orthogonality Constraints"
+  and their arrows, labelled in the notation of the geodesic gradient step in the revision of
+  arXiv:2312.10004 (Brantner and Kraus), which uses it, in place of the $\mathcal{M}$, $q$,
+  $T_q\mathcal{M}$, $v$ and $c(t)$ of the motivation figure. The curve's label sits below-left of
+  its end, clear of the surface.
+  The drawing is copied, not shared: a figure must compile from its own directory, so the two
+  sources repeat the manifold, the plane, the curve and the vector, and a change to one has to be
+  made in the other.
+
+* **`coupling` (topic `reduced-order-modeling`): two ways of coupling a reduced model to the
+  full model, switching in time and overlapping domain decomposition.** Each exchange decodes a
+  reduced state and encodes a full one. It is drawn like `offline-online`: its full-model circles,
+  reduced-model squares and fill tints, with the decoder and the encoder as its red arrows. The
+  revision of arXiv:2312.10004 (Brantner and Kraus) uses it.
+
+* **`encoder-fibers` (topic `reduced-order-modeling`): where the encoder of a symplectic
+  autoencoder matters.** Panel (a) is `projection-fibers`' manifold sheet, base point and fibers,
+  the right one green and another dotted, with levels of the energy in the libration, separatrix
+  and rotation colours of `pendulum-phase-portrait`; panel (b), a latent plane with a re-encoded
+  trajectory, is in the panel style of `latent-invariant`. The revision of arXiv:2312.10004
+  (Brantner and Kraus) uses it.
+
+* **`projection-fibers` (topic `reduced-order-modeling`): why a projection onto an attracting
+  manifold needs the right fibers.** Input signals and transients that have not decayed put a
+  state $x_0$ off an attracting manifold $\mathcal{M}$; the trajectory of the full model settles
+  onto that of the reduced model from $P(x_0)$, where the fiber through $x_0$ of the right
+  projection meets $\mathcal{M}$, and not onto the one from another projection, here the
+  orthogonal one. After Otto, Macchio and Rowley (Chaos 33, 113130, 2023), Section I; the revision
+  of arXiv:2312.10004 (Brantner and Kraus) uses it. It is drawn like
+  `manifold-optimization-motivation`: the same manifold, boxes, arrows and marked point, with the
+  boxes "Input Signals" and "Transients" in place of the two constraints, the fiber in `mgreen`,
+  labelled $P^{-1}\{P(x_0)\}$ (with braces: the preimage of a point, not an inverse map applied to
+  it) in `mgreen!70!fg`, the reduced trajectory in `mred`, and the full trajectory and the
+  orthogonal projection in `fg`, dashed and dotted. Theme colours `fg` and `!bg`, engine XeLaTeX. As for
+  `manifold-tangent-space`, the manifold's path is copied, not shared.
+
 ### Changed
 
 * **The header of the `Documenter.yml` workflow is correct again.** It named an installer script

@@ -1,0 +1,67 @@
+% Input signals and transients, two reasons for a state off an attracting manifold, and why a
+% projection needs the right fibers: the full trajectory from x_0 settles onto the reduced one from
+% P(x_0), where the fiber P^{-1}{P(x_0)} through x_0 of the right projection (green, labelled)
+% meets the manifold, not onto
+% the one from another projection, here the orthogonal one (dotted). After Otto, Macchio and
+% Rowley, Chaos 33, 113130 (2023), Section I. The manifold, the boxes, the arrows and the marked
+% point are those of manifold-optimization-motivation.
+\documentclass{standalone}
+\usepackage{geometricfigures}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{fontspec}
+
+\usetikzlibrary{arrows.meta}
+
+\begin{document}
+\Huge
+\begin{tikzpicture}[y=0.80pt, x=0.80pt, yscale=-1.000000, xscale=1.000000, inner sep=0pt, outer sep=0pt,
+                    motivation/.style={draw, very thick, rounded corners, minimum width=15ex, inner sep=.3333em},
+                    input/.style={motivation, fill=morange!30!bg},
+                    transient/.style={motivation, fill=mblue!30!bg},
+                    arrow/.style={-{Latex[length=1cm, width=.5cm]}, ultra thick, rounded corners},
+                    trajectory/.style={-{Latex[length=.6cm, width=.4cm]}, line width=3pt},
+]
+
+\node[input] (input) at (-260.0000,-20.0000) {Input Signals};
+\node[transient] (transient) at (-260.0000,200.0000) {Transients};
+
+% the attracting manifold
+\draw[fill=mpurple] (120.0000,420.0000) .. controls (71.8597,240.1403) and
+  (39.4562,168.5088) .. (20.0000,180.0000) .. controls (216.5964,52.9473) and
+  (434.1053,90.1579) .. (600.0000,300.0000) .. controls (472.8771,231.6315) and
+  (325.8947,276.2807) .. (120.0000,420.0000) -- cycle;
+
+% another projection, the orthogonal one, and the reduced trajectory from its image
+\draw[fg, line width=2pt, dotted] (300.0000,-40.0000) -- (300.0000,250.0000);
+\draw[trajectory, fg, dotted] (300.0000,250.0000) .. controls (360.0000,238.0000) and
+  (420.0000,240.0000) .. (470.0000,262.0000);
+
+% the fiber through x_0 of the right projection
+\draw[mgreen, line width=3pt] (308.0000,-95.0000) .. controls (290.0000,40.0000) and
+  (200.0000,150.0000) .. (150.0000,230.0000);
+
+% the reduced trajectory from P(x_0)
+\draw[trajectory, mred] (150.0000,230.0000) .. controls (250.0000,190.0000) and
+  (360.0000,180.0000) .. (470.0000,212.0000);
+
+% P(x_0)
+\draw[fill=mgreen, opacity=0.500] (150.0000,230.0000) ellipse (0.4233cm and 0.1693cm);
+
+% the full trajectory from x_0
+\draw[trajectory, fg, dash pattern=on 12pt off 7pt] (300.0000,-40.0000) .. controls (420.0000,-40.0000) and
+  (470.0000,90.0000) .. (455.0000,200.0000);
+
+\fill[fg] (300.0000,-40.0000) circle (5pt);
+
+\draw[fill=fg] (310.0000,-28.0000)   node[below right] () {$x_0$};
+\draw[fill=fg] (140.0000,240.0000)   node[below left] () {$P(x_0)$};
+\draw[fill=fg] (419.0000,318.0000)   node[above right] () {$\mathcal{M}$};
+\node[mgreen!70!fg, left] at (296.0000,-90.0000) {$P^{-1}\{P(x_0)\}$};
+
+\draw[arrow, fg!30!morange] (input.east) to [bend left = 10] (282.0000,-42.0000);
+\draw[arrow, fg!30!mblue] (transient.east) to [bend right = 15] (285.0000,-25.0000);
+
+\end{tikzpicture}
+\end{document}
