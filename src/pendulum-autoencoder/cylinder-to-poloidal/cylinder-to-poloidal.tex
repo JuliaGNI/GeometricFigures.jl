@@ -5,34 +5,35 @@
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{arrows.meta,patterns,calc}
 
-\definecolor{lib}{HTML}{3B75AF}
+\definecolor{lib}{HTML}{4063D8}
 \definecolor{rot}{HTML}{C1701E}
-\definecolor{sep}{HTML}{B03030}
+\definecolor{sep}{HTML}{CB3C33}
 \definecolor{lobe}{HTML}{FFD700}   % the lobe K, as (:gold, 0.5) in the generated plots: fill lobe!50
-\definecolor{net}{HTML}{4E9A4E}
+\definecolor{net}{HTML}{389826}
 
 % From the cut-off cylinder to the round chart, in three steps.
-%   (a) the band |p| < 2.6 of M, the round cylinder of pendulum-solution-manifold, of radius sqrt(2a).
-%   (b) the same band with the circle at height p given the radius r(p), r^2/2 = a - p
-%       (a = 3.2, as in banana-layout). Height is kept, so the band becomes a
-%       ring of the paraboloid p = a - r^2/2, a dome with apex r = 0, p = a. The top 2.6 < p < a
-%       is the part of M the band leaves out; only the apex is not on M. Seen from above the
-%       top is part of the lobe K (in a tokamak, the core).
+%   (a) M_a = {p < a}, cut at p = a, the round cylinder of pendulum-solution-manifold, drawn down to
+%       p = -2.6 only (M_a goes on to p -> -infinity) and with radius sqrt(2a), so that the circle p = 0
+%       has the same radius in (a) and (b); the radius is not a property of M and is not labelled.
+%   (b) the same set with the circle at height p given the radius r(p), r^2/2 = a - p
+%       (a = 3.2, as in banana-layout). Height is kept, so M_a becomes the paraboloid
+%       p = a - r^2/2 without its apex r = 0, p = a, to which the cut circle p = a shrinks. Seen
+%       from above, the region above l_+ is the lobe K (in a tokamak, the core).
 %   (c) (b) seen from straight above, which forgets p: the round chart.
 % A point (theta, p) of a panel sits at (x', y', p) with x' = -r cos(theta+beta),
 % y' = -r sin(theta+beta), r = sqrt(2a) in (a) and r(p) in (b, c); beta turns the stable
 % equilibrium theta = pi to the front right. The 3d panels are orthographic, from elevation e:
 % page (X, Y) = (x', hc p + se y'). An arc is drawn solid where it faces the viewer: y' < 0 on
 % the cylinder, y' < se/hc on the paraboloid (its normal (r cos, r sin, 1/h) makes the test
-% exact, because the paraboloid is convex). Otherwise it is dashed.
+% exact, because the paraboloid is convex). Otherwise it is faded.
+% Hatched: the closed annulus A = {H <= 1.6} between the two rotating orbits, which lies in M_a.
 \pgfmathsetmacro{\a}{3.2}
-\pgfmathsetmacro{\pc}{2.6}            % where the band is cut
+\pgfmathsetmacro{\pc}{2.6}            % where the drawing stops below: p = -pc
 \pgfmathsetmacro{\bet}{-30}
 \pgfmathsetmacro{\se}{0.42}
 \pgfmathsetmacro{\hc}{0.85}
 \pgfmathsetmacro{\Rc}{sqrt(2*\a)}      % cylinder radius = r(0)
 \pgfmathsetmacro{\Rb}{sqrt(2*(\a+\pc))} % bottom rim of the dome
-\pgfmathsetmacro{\Rt}{sqrt(2*(\a-\pc))} % top rim of the dome = edge of the core
 \pgfmathsetmacro{\thr}{\se/\hc}        % visibility threshold on the dome
 \pgfmathsetmacro{\pap}{\a-\thr*\thr/2} % top of the dome's silhouette
 \pgfmathdeclarefunction{pl}{2}{\pgfmathparse{sqrt(max(0,2*((#2)-cos(#1))))}}
@@ -49,7 +50,7 @@
 \pgfmathdeclarefunction{pkd}{1}{\pgfmathparse{sin((#1)+\bet) >= 0 ? ps(#1) :
   min(\pc, max(ps(#1), \a-(\thr/max(0.05,abs(sin((#1)+\bet))))^2/2))}}
 
-% \orb{style}{domain}{p as a function of x}: one curve on a 3d panel, solid in front, dashed behind
+% \orb{style}{domain}{p as a function of x}: one curve on a 3d panel, solid in front, faded behind
 \newcommand{\orb}[3]{%
   \addplot[#1,domain=#2] ({xp(x,#3)},{yp(x,#3)<\vis ? pY(x,#3) : nan});
   \addplot[#1,hidden,domain=#2] ({xp(x,#3)},{yp(x,#3)<\vis ? nan : pY(x,#3)});}
@@ -75,13 +76,23 @@
   #1{lib,thick}{120:240}{pl(x,-0.5)}
   #1{lib,thick}{120:240}{-pl(x,-0.5)}}
 
+% \hatchfront{lower p}{upper p}: the front (theta in 30..210) of the region between two curves,
+% hatched as A in round-chart-area; \hatchtop: the same region on the top view
+\newcommand{\hatchfront}[2]{%
+  \fill[hatchA] plot[domain=30:210,samples=90,smooth] ({xp(\x,#1)},{pY(\x,#1)})
+    -- plot[domain=210:30,samples=90,smooth] ({xp(\x,#2)},{pY(\x,#2)}) -- cycle;}
+\newcommand{\hatchtop}[2]{%
+  \fill[hatchA,even odd rule]
+    plot[domain=0:360,samples=181,smooth] ({xp(\x,#1)},{yp(\x,#1)}) -- cycle
+    plot[domain=0:360,samples=181,smooth] ({xp(\x,#2)},{yp(\x,#2)}) -- cycle;}
 \pgfplotsset{panel/.style={x=0.475cm,y=0.475cm,hide axis,clip=false,anchor=origin,
   unbounded coords=jump,
   every axis plot/.append style={smooth,samples=181,variable=x}}}
 
 \begin{document}
 \begin{tikzpicture}[>=Stealth,x=0.475cm,y=0.475cm,
-  hidden/.style={dash pattern=on 2pt off 2pt,opacity=0.38},
+  hidden/.style={opacity=0.38},
+  hatchA/.style={pattern=north east lines,pattern color=fg!55!bg},
   lab/.style={font=\footnotesize,inner sep=1pt}]
 
 % markers: #1 is yp or pY. The stable equilibrium and the bounce point at theta = pi/3 are in
@@ -92,32 +103,39 @@
   \addplot[only marks,mark=*,mark size=1pt,fg] coordinates {({xp(60,0)},{#1(60,0)})};
   \addplot[only marks,mark=*,mark size=1pt,fg,opacity=#2] coordinates {({xp(300,0)},{#1(300,0)})};}
 
-% ================================================================ (a) the cut-off cylinder
+% ================================================================ (a) M_a, cut at p = a
 \def\cyl{1}\def\vis{0}
 \fill[fg!4!bg]
   plot[domain=30:210,samples=60,smooth] ({xp(\x,-\pc)},{pY(\x,-\pc)})
-  -- plot[domain=210:390,samples=60,smooth] ({xp(\x,\pc)},{pY(\x,\pc)}) -- cycle;
-% the lobe K on the band: between l_+ and the cut at +2.6; behind (theta in 210..390) faded
+  -- plot[domain=210:390,samples=60,smooth] ({xp(\x,\a)},{pY(\x,\a)}) -- cycle;
+% the lobe K on M_a: between l_+ and the cut at a; behind (theta in 210..390) faded
 \fill[lobe!50!bg,opacity=0.38]
   plot[domain=210:390,samples=90,smooth] ({xp(\x,ps(\x))},{pY(\x,ps(\x))})
-  -- plot[domain=390:210,samples=90,smooth] ({xp(\x,\pc)},{pY(\x,\pc)}) -- cycle;
+  -- plot[domain=390:210,samples=90,smooth] ({xp(\x,\a)},{pY(\x,\a)}) -- cycle;
 \fill[lobe!50!bg]
   plot[domain=30:210,samples=90,smooth] ({xp(\x,ps(\x))},{pY(\x,ps(\x))})
-  -- plot[domain=210:30,samples=90,smooth] ({xp(\x,\pc)},{pY(\x,\pc)}) -- cycle;
-\draw[fg!30!bg,densely dotted] plot[domain=0:360,samples=120,smooth] ({xp(\x,\pc)},{pY(\x,\pc)});
+  -- plot[domain=210:30,samples=90,smooth] ({xp(\x,\a)},{pY(\x,\a)}) -- cycle;
+\draw[fg!30!bg,densely dotted] plot[domain=0:360,samples=120,smooth] ({xp(\x,\a)},{pY(\x,\a)});
 \draw[fg!30!bg,densely dotted] plot[domain=0:360,samples=120,smooth] ({xp(\x,-\pc)},{pY(\x,-\pc)});
-\draw[fg!25!bg] ({-\Rc},{-\hc*\pc}) -- ({-\Rc},{\hc*\pc});
-\draw[fg!25!bg] ({\Rc},{-\hc*\pc}) -- ({\Rc},{\hc*\pc});
+\draw[fg!25!bg] ({-\Rc},{-\hc*\pc}) -- ({-\Rc},{\hc*\a});
+\draw[fg!25!bg] ({\Rc},{-\hc*\pc}) -- ({\Rc},{\hc*\a});
+\hatchfront{-pl(\x,1.6)}{pl(\x,1.6)}
 \begin{axis}[panel]
   \orbits{\orb}
   \eqmarks{pY}{0.4}
 \end{axis}
-% the axis and the radius sqrt(2a) of the circles at heights -c and c
-\draw[fg!45!bg,dashed] (0,{-\hc*\pc}) -- (0,{\hc*\pc});
-\radius{\pc}{\Rc}{$\sqrt{2a}$}
-\radius{-\pc}{\Rc}{$\sqrt{2a}$}
-\node[lab,anchor=south] at (0,{\hc*\pc+\se*\Rc+0.1}) {cut at $p_\theta=c$};
-\node[lab,anchor=north] at (0,{-\hc*\pc-\se*\Rc-0.1}) {cut at $p_\theta=-c$};
+% the label of A, outside the cylinder, with a leader into the band between O_- and l_-
+\draw[fg!50!bg] ({xp(195,-2.1)},{pY(195,-2.1)}) -- ({-\Rc-0.2},{pY(195,-2.1)-0.5})
+  node[lab,fg,anchor=east] {$A$};
+% the axis and the p_theta scale of (a), with the levels 0 and a
+\draw[fg!45!bg,thin] (0,{-\hc*\pc}) -- (0,{\hc*\a});
+\pgfmathsetmacro{\sx}{\Rc+0.75}
+\draw[fg!60!bg,->] (\sx,{-\hc*\pc}) -- (\sx,{\hc*\a+1.0})
+  node[lab,fg,anchor=south] {$p_\theta$};
+\foreach \h/\t in {0/0,\a/a}
+  \draw[fg!60!bg] ({\sx-0.12},{\hc*\h}) -- ({\sx+0.12},{\hc*\h}) node[lab,fg,anchor=west] {$\t$};
+\node[lab,anchor=south] at (0,{\hc*\a+\se*\Rc+0.1}) {cut at $p_\theta=a$};
+\node[lab,anchor=north] at (0,{-\hc*\pc-\se*\Rc-0.1}) {$p_\theta\to-\infty$};
 \node[lab,sep,anchor=east,fill=bg,fill opacity=0.8,text opacity=0.75] at ({xp(0,0)-0.35},{pY(0,0)+0.35}) {$P$};
 \node[lab,anchor=east,fill=bg,fill opacity=0.8,text opacity=1] at ({xp(45,0)-0.3},{pY(40,0)-0.1}) {$\nu$};
 
@@ -132,7 +150,7 @@
          ({xp(\x,-\pc)},{pY(\x,-\pc)}) -- cycle;
   % the visible part of the lobe K below the top: from pkd up, all around
   \fill[lobe!50!bg] plot[domain=0:360,samples=181,smooth] ({xp(\x,pkd(\x))},{pY(\x,pkd(\x))}) -- cycle;
-  % the top p > 2.6, part of K: the top rim and the silhouette above it
+  % the top p > 2.6 of K: the circle p = 2.6 and the silhouette above it
   \fill[lobe!50!bg] plot[domain=0:360,samples=80,smooth] ({xp(\x,\pc)},{pY(\x,\pc)}) -- cycle;
   \fill[lobe!50!bg]
     plot[domain=\pc:\pap,samples=30,smooth] ({sqrt(max(0,2*(\a-\x)-\thr*\thr))},{\hc*\x+\se*\thr})
@@ -141,26 +159,16 @@
     plot[domain=-\pc:\pap,samples=60,smooth] ({sqrt(max(0,2*(\a-\x)-\thr*\thr))},{\hc*\x+\se*\thr})
     -- plot[domain=\pap:-\pc,samples=60,smooth] ({-sqrt(max(0,2*(\a-\x)-\thr*\thr))},{\hc*\x+\se*\thr});
   \draw[fg!30!bg,densely dotted] plot[domain=0:360,samples=120,smooth] ({xp(\x,-\pc)},{pY(\x,-\pc)});
+  \hatchfront{-pl(\x,1.6)}{pl(\x,1.6)}
   \begin{axis}[panel]
-    \orb{fg!40!bg}{0:360}{\pc}
     \orbits{\orb}
     \eqmarks{pY}{0.4}
     \addplot[only marks,mark=*,mark size=1.3pt,mark options={fill=bg,draw=fg,line width=0.5pt}] coordinates {(0,{\hc*\a})};
   \end{axis}
-  % the axis and the radii r of the circles at heights -c and c, 1/2 r^2 = a -+ c; their labels
-  % sit to their right, the top one because it is too short, the bottom one off the drawing
-  \draw[fg!45!bg,dashed] (0,{-\hc*\pc}) -- (0,{\hc*\a});
-  \radius{\pc}{\Rt}{}
-  \node[lab,anchor=west,fill=bg,fill opacity=0.8,text opacity=1] at ({\Rt+0.1},{\hc*\pc}) {$\sqrt{2(a-c)}$};
-  \radius{-\pc}{\Rb}{}
-  \node[lab,anchor=west,fill=bg,fill opacity=0.8,text opacity=1] at ({\Rb+0.1},{-\hc*\pc}) {$\sqrt{2(a+c)}$};
-  \draw[fg!50!bg] (0,{\hc*\a}) -- (1.7,{\hc*\a+1.3})
-    node[lab,fg,anchor=south west,align=left] {apex,\\$p_\theta=a$};
-  \draw[fg!50!bg] (-0.7,{\hc*\pc+0.1}) -- (-2.2,{\hc*\a+1.3})
-    node[lab,fg,anchor=south east,align=right] {$p_\theta>c$};
+  \draw[fg!45!bg,thin] (0,{-\hc*\pc}) -- (0,{\hc*\a});
   \node[lab,sep,anchor=east,fill=bg,fill opacity=0.8,text opacity=0.75] at ({xp(0,0)-0.35},{pY(0,0)+0.35}) {$P$};
   \node[lab,anchor=east,fill=bg,fill opacity=0.8,text opacity=1] at ({xp(45,0)-0.3},{pY(40,0)-0.1}) {$\nu$};
-  \node[lab,anchor=north] at (0,{-\hc*\pc-\se*\Rb-0.1}) {cut at $p_\theta=-c$};
+  \node[lab,anchor=north] at (0,{-\hc*\pc-\se*\Rb-0.1}) {$p_\theta\to-\infty$};
 \end{scope}
 
 % ================================================================ (c) seen from above
@@ -170,35 +178,40 @@
   % the lobe K: everything inside the image of l_+ (p > ps), the top of the dome included
   \fill[lobe!50!bg] plot[domain=0:360,samples=181,smooth,variable=\x] ({xp(\x,ps(\x))},{yp(\x,ps(\x))}) -- cycle;
   \draw[fg!30!bg,densely dotted] (0,0) circle ({\Rb});
-  \draw[fg!40!bg] (0,0) circle ({\Rt});
   % the line through both equilibria: theta = 0 (the HFS in a tokamak), theta = pi (the LFS)
   \draw[fg!30!bg] ({xp(0,-4.0)},{yp(0,-4.0)}) -- ({xp(180,-4.0)},{yp(180,-4.0)});
   \node[lab,anchor=south,fill=bg,fill opacity=0.8,text opacity=1] at ({xp(0,-4.0)+0.2},{yp(0,-4.0)+0.05}) {$\theta=0$};
   \node[lab,anchor=north west] at ({xp(180,-4.0)},{yp(180,-4.0)}) {$\theta=\pi$};
+  \hatchtop{-pl(\x,1.6)}{pl(\x,1.6)}
   \begin{axis}[panel]
     \orbits{\topv}
     \eqmarks{yp}{1}
     \addplot[only marks,mark=*,mark size=1.3pt,mark options={fill=bg,draw=fg,line width=0.5pt}] coordinates {(0,0)};
   \end{axis}
-  \node[lab,fg!70!bg,anchor=north] at (0,-0.15) {apex};
   \node[lab,fg!70!bg,anchor=south] at (0,0.15) {$K$};
   \node[lab,sep,anchor=east,fill=bg,fill opacity=0.8,text opacity=1] at ({xp(0,0)-0.3},{yp(0,0)+0.3}) {$P$};
   \node[lab,anchor=east,fill=bg,fill opacity=0.8,text opacity=1] at ({xp(45,0)-0.3},{yp(40,0)-0.1}) {$\nu$};
+  % the images of the separatrix branches and of the librating region, the curves gamma_-+ and the
+  % crescent U
+  \node[lab,sep,anchor=south west] at ({xp(270,-ps(270))},{yp(270,-ps(270))}) {$\ell_-$};
+  \node[lab,sep,anchor=north east] at ({xp(270,ps(270))},{yp(270,ps(270))}) {$\ell_+$};
+  \node[lab,fg!70!bg,fill=bg,fill opacity=0.8,text opacity=1,inner sep=0.5pt] at ({xp(255,0.25)},{yp(255,0.25)}) {$U$};
 \end{scope}
 
 % ================================================================ the two steps
-% the heights -c and c are kept from (a) to (b)
-\foreach \h in {-\pc,\pc}
-  \draw[fg!35!bg,densely dotted] ({\Rc+0.15},{\hc*\h}) -- ({12.6-sqrt(2*(\a-\h))-0.15},{\hc*\h});
-\draw[->,thick,fg!60!bg] (4.0,0) -- (7.4,0)
+% the heights are kept from (a) to (b): the bottom of the drawing, and the cut circle p = a, which
+% shrinks to the apex
+\draw[fg!35!bg,densely dotted] ({\Rc+0.15},{-\hc*\pc}) -- ({12.6-\Rb-0.15},{-\hc*\pc});
+\draw[fg!35!bg,densely dotted] ({\Rc+0.15},{\hc*\a}) -- ({12.6-0.25},{\hc*\a});
+\draw[->,thick,fg!60!bg] (4.9,0) -- (8.4,0)
   node[midway,above,lab,fg,align=center] {radius $r$ at\\height $p_\theta$,\\$\tfrac12 r^2=a-p_\theta$};
 \draw[->,thick,fg!60!bg] (17.3,0) -- (20.5,0)
   node[midway,above,lab,fg,align=center] {look down\\the axis,\\forget $p_\theta$};
 
 % panel labels below the panels, on one line under the lowest thing drawn
 \coordinate (bot) at ($(current bounding box.south)+(0,-0.35)$);
-\node[font=\footnotesize,anchor=north] at (0,0 |- bot) {(a)};
-\node[font=\footnotesize,anchor=north] at (12.6,0 |- bot) {(b)};
-\node[font=\footnotesize,anchor=north] at (24.9,0 |- bot) {(c)};
+\node[font=\footnotesize,anchor=north] at (0,0 |- bot) {\textbf{(a)}};
+\node[font=\footnotesize,anchor=north] at (12.6,0 |- bot) {\textbf{(b)}};
+\node[font=\footnotesize,anchor=north] at (24.9,0 |- bot) {\textbf{(c)}};
 \end{tikzpicture}
 \end{document}
