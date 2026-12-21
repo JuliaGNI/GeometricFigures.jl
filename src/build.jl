@@ -66,7 +66,9 @@ function compile(f::Figure, theme::AbstractString, workdir::AbstractString)
             isdefined(m, :include) || Core.eval(m,
                 quote
                     eval(x) = Core.eval($m, x)
-                    include(path) = Base.include($m, path)
+                    # Interpolate `:include` so static analysers do not mistake this definition
+                    # for a dynamic `include(path)` call.
+                    $(:include)(path) = Base.include($m, path)
                     include(mapexpr::Function, path) = Base.include(mapexpr, $m, path)
                 end)
             cd(() -> Base.include(m, script), workdir)
