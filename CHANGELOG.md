@@ -38,6 +38,13 @@ package's site.
   function eval; it already has a value", and every figure with a script failed to build.
   `compile` now adds them only where the new module lacks `include`.
 
+* **ExplicitImports quality checks run in the `core` test group.**
+  `test/quality/explicit_imports.jl` checks `GeometricFigures` with
+  `ExplicitImports.test_explicit_imports`, enforcing explicit imports and public accesses (with
+  `Core.eval` and `Base.include` on the qualified-access ignore list). `compile` interpolates
+  `:include` when defining the 1-argument `include` of a figure script's module so static
+  analysers do not misread it as a dynamic `include` call.
+
 ### New Features
 
 * **`figure_url(name; theme, format, dpi = nothing)` locates published figures.** Returns the URL
