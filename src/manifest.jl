@@ -44,4 +44,4 @@ function figure(name::AbstractString)
 end
 
 "The directory of the source of `f`, which also holds its raster inputs."
-source_dir(f::Figure) = joinpath(SOURCE_DIR, f.topic, f.name)
+source_dir(f::Figure, root::AbstractString = SOURCE_DIR) = joinpath(root, f.topic, f.name)
