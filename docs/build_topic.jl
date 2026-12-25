@@ -86,7 +86,7 @@ function run_build(topic::AbstractString, toolchain_file::AbstractString,
 end
 
 function main(args::Vector{String})
-    length(args) >= 1 || error("expected subcommand: plan, check or build")
+    isempty(args) && error("expected subcommand: plan, check or build")
     cmd = args[1]
     if cmd == "plan" && length(args) == 3
         run_plan(args[2], args[3])
