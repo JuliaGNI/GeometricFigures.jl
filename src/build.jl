@@ -265,11 +265,14 @@ function build_figures(outdir::AbstractString, selected::AbstractVector{Figure};
     if cache !== nothing && canonical_dir(cache) == canonical_dir(outdir)
         throw(ArgumentError("`cache` and `outdir` must be distinct directories"))
     end
-    fingerprints = cache === nothing ? nothing :
-                   [figure_fingerprint(f; toolchain, script_toolchain, source_root)
-                    for f in selected]
-    hits = cache === nothing ? falses(length(selected)) :
-           BitVector(cache_hit(cache, f, fp) for (f, fp) in zip(selected, fingerprints))
+    if cache === nothing
+        fingerprints = nothing
+        hits = falses(length(selected))
+    else
+        fingerprints = [figure_fingerprint(f; toolchain, script_toolchain, source_root)
+                        for f in selected]
+        hits = BitVector(cache_hit(cache, f, fp) for (f, fp) in zip(selected, fingerprints))
+    end
     uncached = selected[.!hits]
     if !isempty(uncached)
         for tool in unique([[f.engine for f in uncached]; "pdftocairo"])
@@ -278,7 +281,7 @@ function build_figures(outdir::AbstractString, selected::AbstractVector{Figure};
         end
     end
     for (i, f) in enumerate(selected)
-        if hits[i]
+        if cache !== nothing && hits[i]
             copy_outputs(cache, outdir, f)
             continue
         end
@@ -293,7 +296,7 @@ function build_figures(outdir::AbstractString, selected::AbstractVector{Figure};
                 end
             end
         end
-        if cache !== nothing
+        if cache !== nothing && fingerprints !== nothing
             store_cached(outdir, cache, f, fingerprints[i])
         end
     end
@@ -336,6 +339,6 @@ function build(outdir::AbstractString; names = [f.name for f in figures()],
         cache::Union{AbstractString, Nothing} = nothing,
         toolchain::AbstractString = "",
         script_toolchain::AbstractString = "")
-    selected = [figure(string(name)) for name in names]
+    selected = Figure[figure(string(name)) for name in names]
     return build_figures(outdir, selected; cache, toolchain, script_toolchain)
 end

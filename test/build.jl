@@ -128,8 +128,16 @@ function make_fake_tools(bin::AbstractString, calls_log::AbstractString)
     if Sys.iswindows()
         engine = joinpath(bin, "fake-engine.bat")
         write(engine,
-            "@echo engine >> \"$(calls_log)\"\r\n" *
-            "@echo pdf > \"%~5.pdf\"\r\n")
+            "@echo off\r\n" *
+            "echo engine >> \"$(calls_log)\"\r\n" *
+            ":loop\r\n" *
+            "if \"%~1\"==\"\" exit /b 1\r\n" *
+            "if \"%~1\"==\"-jobname\" (\r\n" *
+            "  echo %~2 > \"%~2.pdf\"\r\n" *
+            "  exit /b 0\r\n" *
+            ")\r\n" *
+            "shift\r\n" *
+            "goto loop\r\n")
         pdftocairo = joinpath(bin, "pdftocairo.bat")
         write(pdftocairo,
             "@echo pdftocairo >> \"$(calls_log)\"\r\n" *
@@ -176,6 +184,14 @@ end
             dir; names = [f.name], cache = dir)
         @test_throws r"^ArgumentError: `cache` and `outdir` must be distinct directories$" GeometricFigures.build(
             dir; names = [f.name], cache = dir * "/")
+    end
+end
+
+@testset "build accepts empty names iterable" begin
+    mktempdir() do dir
+        withenv("PATH" => dir) do
+            @test GeometricFigures.build(dir; names = ()) == dir
+        end
     end
 end
 

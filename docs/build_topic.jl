@@ -19,8 +19,12 @@ function topic_figures(topic::AbstractString)::Vector{Figure}
 end
 
 function script_toolchain()
-    project = read(joinpath(ROOT, "docs", "Project.toml"), String)
-    return "julia=$(VERSION)\n" * project
+    data = GeometricFigures.TOML.parsefile(joinpath(ROOT, "docs", "Project.toml"))
+    delete!(data, "sources")
+    io = IOBuffer()
+    println(io, "julia=", VERSION)
+    GeometricFigures.TOML.print(io, data; sorted = true)
+    return String(take!(io))
 end
 
 function write_output(pairs::Pair{String, String}...)
