@@ -47,6 +47,15 @@ package's site.
 
 ### New Features
 
+* **`GeometricFigures.build` supports per-figure caching, and the Documentation workflow builds
+  each topic in parallel.** Passing `cache` (a directory distinct from `outdir`) together with
+  optional `toolchain` and `script_toolchain` strings restores any figure whose SHA-256 input
+  fingerprint and ten outputs match the cache without compiling it or requiring TeX or `pdftocairo`
+  on the `PATH`. `.github/workflows/Documenter.yml` discovers topics dynamically from
+  `src/figures.toml`, builds one cached job per topic (skipping TeX Live and `docs` environment
+  instantiation when every figure in the topic hits), uploads each topic's outputs as an artifact,
+  and assembles and deploys the site in a separate job with `GEOMETRICFIGURES_PREBUILT=true`.
+
 * **`figure_url(name; theme, format, dpi = nothing)` locates published figures.** Returns the URL
   of a figure in the `"light"` or `"dark"` theme, as `"pdf"`, `"svg"` or `"png"`. A PNG requires a
   `dpi` of 150, 300 or 600. Throws `ArgumentError` for an unknown figure name, theme or format, for

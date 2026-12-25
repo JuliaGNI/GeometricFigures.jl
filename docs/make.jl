@@ -8,7 +8,7 @@
 
 using Documenter
 using GeometricFigures
-using GeometricFigures: DPIS, THEMES, figure_path
+using GeometricFigures: DPIS, THEMES, figure_outputs, figure_path
 
 const SRC = joinpath(@__DIR__, "src")
 const FIGURES = joinpath(SRC, "figures")
@@ -21,18 +21,28 @@ const INTROS = joinpath(@__DIR__, "topic-intros")
 const PRETTY = get(ENV, "CI", nothing) == "true"
 const UP = PRETTY ? "../../" : "../"
 
-# actions/checkout makes a depth-1 clone, in which `build` throws: the commit time of a figure's
-# last change, its SOURCE_DATE_EPOCH, needs the full history. A failed query, as where `git` is
-# missing or the tree is in no repository, reads as not shallow: `build` then decides.
-const ROOT = dirname(@__DIR__)
-const SHALLOW = Cmd(`git rev-parse --is-shallow-repository`; dir = ROOT, ignorestatus = true)
-if Sys.which("git") !== nothing && readchomp(pipeline(SHALLOW; stderr = devnull)) == "true"
-    run(Cmd(`git fetch --unshallow`; dir = ROOT))
-end
-
-rm(FIGURES; force = true, recursive = true)
 rm(TOPICS; force = true, recursive = true)
-GeometricFigures.build(FIGURES)
+if get(ENV, "GEOMETRICFIGURES_PREBUILT", nothing) == "true"
+    missing_files = [rel for f in GeometricFigures.figures()
+                     for rel in figure_outputs(f)
+                     if !isfile(joinpath(FIGURES, rel))]
+    isempty(missing_files) ||
+        error("prebuilt figures directory $(FIGURES) is missing $(length(missing_files)) " *
+              "file(s), starting with: $(join(first(missing_files, 5), ", "))")
+else
+    # actions/checkout makes a depth-1 clone, in which `build` throws: the commit time of a
+    # figure's last change, its SOURCE_DATE_EPOCH, needs the full history. A failed query, as where
+    # `git` is missing or the tree is in no repository, reads as not shallow: `build` then decides.
+    root = dirname(@__DIR__)
+    shallow = Cmd(`git rev-parse --is-shallow-repository`; dir = root,
+        ignorestatus = true)
+    if Sys.which("git") !== nothing &&
+       readchomp(pipeline(shallow; stderr = devnull)) == "true"
+        run(Cmd(`git fetch --unshallow`; dir = root))
+    end
+    rm(FIGURES; force = true, recursive = true)
+    GeometricFigures.build(FIGURES)
+end
 mkpath(TOPICS)
 
 html(text) = replace(text, "&" => "&amp;", "<" => "&lt;", ">" => "&gt;", "\"" => "&quot;")

@@ -1,5 +1,7 @@
 using GeometricFigures
-using GeometricFigures: Figure, SOURCE_DIR, compile
+using GeometricFigures: Figure, FINGERPRINT_FILE, SOURCE_DIR, build_figures, compile,
+                        figure_fingerprint, figure_outputs, fingerprint_path, prune_cache,
+                        uncached_figures
 using Test
 
 @testset "build names a tool that is not on the PATH" begin
@@ -116,5 +118,253 @@ end
         ["helper.jl" => "include(\"inner.jl\")\n",
             "inner.jl" => "throw(InterruptException())\n"]) do f, workdir
         @test_throws InterruptException compile(f, "light", workdir)
+    end
+end
+
+# Make fake `engine` and `pdftocairo` executables in `bin` that create stub PDF, SVG and PNG
+# outputs and record every invocation to `calls_log`.
+function make_fake_tools(bin::AbstractString, calls_log::AbstractString)
+    mkpath(bin)
+    if Sys.iswindows()
+        engine = joinpath(bin, "fake-engine.bat")
+        write(engine,
+            "@echo engine >> \"$(calls_log)\"\r\n" *
+            "@echo pdf > \"%~5.pdf\"\r\n")
+        pdftocairo = joinpath(bin, "pdftocairo.bat")
+        write(pdftocairo,
+            "@echo pdftocairo >> \"$(calls_log)\"\r\n" *
+            "@if \"%~1\"==\"-svg\" (echo svg > \"%~3\") else (echo png > \"%~7.png\")\r\n")
+    else
+        engine = joinpath(bin, "fake-engine")
+        write(engine,
+            "#!/bin/sh\n" *
+            "printf 'engine\\n' >> '$(calls_log)'\n" *
+            "job=\"\${4#-jobname=}\"\n" *
+            "printf '%s\\n' \"\$job\" > \"\${job}.pdf\"\n")
+        pdftocairo = joinpath(bin, "pdftocairo")
+        write(pdftocairo,
+            "#!/bin/sh\n" *
+            "printf 'pdftocairo\\n' >> '$(calls_log)'\n" *
+            "if [ \"\$1\" = \"-svg\" ]; then\n" *
+            "  printf 'svg\\n' > \"\$3\"\n" *
+            "else\n" *
+            "  printf 'png\\n' > \"\${7}.png\"\n" *
+            "fi\n")
+    end
+    chmod(engine, 0o755)
+    chmod(pdftocairo, 0o755)
+    return engine
+end
+
+function make_figure_dir(root::AbstractString, topic::AbstractString, name::AbstractString,
+        engine::AbstractString; tex = "v1\n", script = nothing)
+    dir = joinpath(root, topic, name)
+    mkpath(dir)
+    write(joinpath(dir, name * ".tex"), tex)
+    script === nothing || write(joinpath(dir, name * ".jl"), script)
+    return Figure(name, topic, "caption", engine)
+end
+
+function read_calls(calls_log::AbstractString)
+    isfile(calls_log) ? filter(!isempty, readlines(calls_log)) : String[]
+end
+
+@testset "build rejects identical cache and outdir" begin
+    f = first(GeometricFigures.figures())
+    mktempdir() do dir
+        @test_throws r"^ArgumentError: `cache` and `outdir` must be distinct directories$" GeometricFigures.build(
+            dir; names = [f.name], cache = dir)
+        @test_throws r"^ArgumentError: `cache` and `outdir` must be distinct directories$" GeometricFigures.build(
+            dir; names = [f.name], cache = dir * "/")
+    end
+end
+
+@testset "figure_fingerprint tracks inputs and ignores caption and unrelated script_toolchain" begin
+    mktempdir() do root
+        plain = make_figure_dir(root, "topic", "plain", "xelatex")
+        scripted = make_figure_dir(root, "topic", "scripted", "xelatex";
+            script = "x = 1\n")
+
+        fp0 = figure_fingerprint(plain; toolchain = "tex-1", script_toolchain = "jl-1",
+            source_root = root)
+        @test length(fp0) == 64
+        # Caption does not affect compiled bytes.
+        renamed_caption = Figure(plain.name, plain.topic, "different caption", plain.engine)
+        @test figure_fingerprint(renamed_caption; toolchain = "tex-1",
+            script_toolchain = "jl-1", source_root = root) == fp0
+        # script_toolchain does not affect a figure without a script.
+        @test figure_fingerprint(plain; toolchain = "tex-1",
+            script_toolchain = "jl-2", source_root = root) == fp0
+        # Engine and toolchain changes invalidate.
+        other_engine = Figure(plain.name, plain.topic, plain.caption, "pdflatex")
+        @test figure_fingerprint(other_engine; toolchain = "tex-1",
+            script_toolchain = "jl-1", source_root = root) != fp0
+        @test figure_fingerprint(plain; toolchain = "tex-2",
+            script_toolchain = "jl-1", source_root = root) != fp0
+        # Source file edits and added helper files invalidate.
+        write(joinpath(root, "topic", "plain", "plain.tex"), "v2\n")
+        fp_tex = figure_fingerprint(plain; toolchain = "tex-1", script_toolchain = "jl-1",
+            source_root = root)
+        @test fp_tex != fp0
+        write(joinpath(root, "topic", "plain", "helper.tex"), "extra\n")
+        @test figure_fingerprint(plain; toolchain = "tex-1",
+            script_toolchain = "jl-1", source_root = root) != fp_tex
+
+        # Scripted figure responds to both script_toolchain and script content.
+        fps0 = figure_fingerprint(scripted; toolchain = "tex-1", script_toolchain = "jl-1",
+            source_root = root)
+        @test figure_fingerprint(scripted; toolchain = "tex-1",
+            script_toolchain = "jl-2", source_root = root) != fps0
+        write(joinpath(root, "topic", "scripted", "scripted.jl"), "x = 2\n")
+        @test figure_fingerprint(scripted; toolchain = "tex-1",
+            script_toolchain = "jl-1", source_root = root) != fps0
+    end
+end
+
+@testset "build caches compiled figures and restores without tools on PATH" begin
+    mktempdir() do root
+        bin = joinpath(root, "bin")
+        empty_bin = joinpath(root, "empty-bin")
+        mkpath(empty_bin)
+        calls_log = joinpath(root, "calls.log")
+        engine = make_fake_tools(bin, calls_log)
+        f = make_figure_dir(root, "topic", "cached-fig", engine)
+        cache = joinpath(root, "cache")
+        out1 = joinpath(root, "out1")
+        out2 = joinpath(root, "out2")
+
+        withenv("PATH" => bin) do
+            build_figures(out1, [f]; cache, toolchain = "tex-1", source_root = root)
+        end
+        # 2 themes * (2 engine passes + 1 svg + 3 pngs) = 4 engine + 8 pdftocairo calls.
+        calls1 = read_calls(calls_log)
+        @test count(==("engine"), calls1) == 4
+        @test count(==("pdftocairo"), calls1) == 8
+        for rel in figure_outputs(f)
+            @test isfile(joinpath(out1, rel))
+            @test isfile(joinpath(cache, rel))
+        end
+        @test isfile(fingerprint_path(cache, f))
+        @test !isfile(joinpath(out1, f.topic, f.name, FINGERPRINT_FILE))
+        @test isempty(uncached_figures([f], cache; toolchain = "tex-1", source_root = root))
+
+        # Warm restore into a fresh directory requires neither engine nor pdftocairo on PATH.
+        rm(calls_log; force = true)
+        withenv("PATH" => empty_bin) do
+            build_figures(out2, [f]; cache, toolchain = "tex-1", source_root = root)
+        end
+        @test isempty(read_calls(calls_log))
+        for rel in figure_outputs(f)
+            @test read(joinpath(out2, rel)) == read(joinpath(out1, rel))
+        end
+        @test !isfile(joinpath(out2, f.topic, f.name, FINGERPRINT_FILE))
+    end
+end
+
+@testset "build recompiles on input, toolchain or cache corruption" begin
+    mktempdir() do root
+        bin = joinpath(root, "bin")
+        calls_log = joinpath(root, "calls.log")
+        engine = make_fake_tools(bin, calls_log)
+        f = make_figure_dir(root, "topic", "rebuilt-fig", engine)
+        cache = joinpath(root, "cache")
+        out = joinpath(root, "out")
+
+        withenv("PATH" => bin) do
+            build_figures(out, [f]; cache, toolchain = "tex-1", source_root = root)
+        end
+
+        # Source edit triggers recompile.
+        rm(calls_log; force = true)
+        write(joinpath(root, "topic", "rebuilt-fig", "rebuilt-fig.tex"), "updated\n")
+        @test uncached_figures([f], cache; toolchain = "tex-1", source_root = root) == [f]
+        withenv("PATH" => bin) do
+            build_figures(out, [f]; cache, toolchain = "tex-1", source_root = root)
+        end
+        @test count(==("engine"), read_calls(calls_log)) == 4
+
+        # Toolchain update triggers recompile.
+        rm(calls_log; force = true)
+        @test uncached_figures([f], cache; toolchain = "tex-2", source_root = root) == [f]
+        withenv("PATH" => bin) do
+            build_figures(out, [f]; cache, toolchain = "tex-2", source_root = root)
+        end
+        @test count(==("engine"), read_calls(calls_log)) == 4
+
+        # Missing cached output file triggers recompile.
+        rm(calls_log; force = true)
+        rm(joinpath(cache, last(figure_outputs(f))))
+        @test uncached_figures([f], cache; toolchain = "tex-2", source_root = root) == [f]
+        withenv("PATH" => bin) do
+            build_figures(out, [f]; cache, toolchain = "tex-2", source_root = root)
+        end
+        @test count(==("engine"), read_calls(calls_log)) == 4
+        @test isfile(joinpath(cache, last(figure_outputs(f))))
+
+        # Corrupt fingerprint triggers recompile.
+        rm(calls_log; force = true)
+        write(fingerprint_path(cache, f), "deadbeef\n")
+        @test uncached_figures([f], cache; toolchain = "tex-2", source_root = root) == [f]
+        withenv("PATH" => bin) do
+            build_figures(out, [f]; cache, toolchain = "tex-2", source_root = root)
+        end
+        @test count(==("engine"), read_calls(calls_log)) == 4
+    end
+end
+
+@testset "build compiles only uncached figures in a mixed batch" begin
+    mktempdir() do root
+        bin = joinpath(root, "bin")
+        calls_log = joinpath(root, "calls.log")
+        engine = make_fake_tools(bin, calls_log)
+        fig_a = make_figure_dir(root, "topic", "fig-a", engine)
+        fig_b = make_figure_dir(root, "topic", "fig-b", engine)
+        cache = joinpath(root, "cache")
+        out1 = joinpath(root, "out1")
+        out2 = joinpath(root, "out2")
+
+        withenv("PATH" => bin) do
+            build_figures(out1, [fig_a]; cache, toolchain = "tex-1", source_root = root)
+        end
+        rm(calls_log; force = true)
+        @test uncached_figures([fig_a, fig_b], cache; toolchain = "tex-1",
+            source_root = root) == [fig_b]
+        withenv("PATH" => bin) do
+            build_figures(out2, [fig_a, fig_b]; cache, toolchain = "tex-1",
+                source_root = root)
+        end
+        calls = read_calls(calls_log)
+        @test count(==("engine"), calls) == 4
+        @test count(==("pdftocairo"), calls) == 8
+        for f in (fig_a, fig_b), rel in figure_outputs(f)
+
+            @test isfile(joinpath(out2, rel))
+        end
+    end
+end
+
+@testset "prune_cache removes stale entries and preserves selected figures" begin
+    mktempdir() do root
+        bin = joinpath(root, "bin")
+        calls_log = joinpath(root, "calls.log")
+        engine = make_fake_tools(bin, calls_log)
+        keep = make_figure_dir(root, "topic", "keep-fig", engine)
+        stale = make_figure_dir(root, "topic", "stale-fig", engine)
+        other = make_figure_dir(root, "other-topic", "other-fig", engine)
+        cache = joinpath(root, "cache")
+        out = joinpath(root, "out")
+
+        withenv("PATH" => bin) do
+            build_figures(out, [keep, stale, other]; cache, toolchain = "tex-1",
+                source_root = root)
+        end
+        write(joinpath(cache, "stray.txt"), "stray")
+
+        prune_cache(cache, [keep])
+        @test isempty(uncached_figures([keep], cache; toolchain = "tex-1",
+            source_root = root))
+        @test !ispath(joinpath(cache, stale.topic, stale.name))
+        @test !ispath(joinpath(cache, other.topic))
+        @test !ispath(joinpath(cache, "stray.txt"))
     end
 end

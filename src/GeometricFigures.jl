@@ -8,6 +8,7 @@ them.
 """
 module GeometricFigures
 
+using SHA: sha256
 using TOML: TOML
 
 export figure_url

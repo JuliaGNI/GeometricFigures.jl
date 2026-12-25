@@ -1,16 +1,8 @@
-# The canonical documentation workflow, plus the TeX toolchain that compiles the figures.
-# GeometricFigures is in the `docs_additions` of the harness profile for that reason, so
-# `harness workflows --apply` leaves this file alone rather than overwriting it with the template.
-#
-# The one addition to the canonical body is the `Install the TeX toolchain` step: docs/make.jl
-# calls GeometricFigures.build, which runs xelatex or pdflatex and pdftocairo on every figure
-# before Documenter runs.
-#
-# Keep the rest in step with githooks/workflows/Documenter.yml of the ResearchHarness: take any
-# other change from there rather than editing it here. verify-workflows.jl reads the same
-# `docs_additions`, and its `documenter_additions_intact` requires every behavioural line of the
-# template to survive inside this file, in order. Comments are ignored, so this header is free to
-# differ; a canonical step that is dropped, reordered or edited here is not.
+# Multi-job documentation pipeline for GeometricFigures: discovers the topics of src/figures.toml,
+# compiles each topic's figures in parallel with per-figure caching, and builds and deploys the
+# site from the collected outputs. GeometricFigures is in the `docs_exceptions` of the harness
+# profile, so `harness workflows --apply` leaves this file alone rather than overwriting it with
+# the single-job template.
 #
 # DOCTESTS ARE NOT HERE. They run in CI.yml, in a job pinned to one OS and one Julia version, so
 # that they produce a required status check of their own.
@@ -30,11 +22,146 @@ concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
 
+permissions:
+    contents: read
+
 jobs:
-    build:
-        name: Documentation
+    topics:
+        name: Figure topics
         runs-on: ubuntu-latest
-        timeout-minutes: 90
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        outputs:
+            topics: ${{ steps.read.outputs.topics }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  sparse-checkout: src/figures.toml
+                  sparse-checkout-cone-mode: false
+                  persist-credentials: false
+            - id: read
+              shell: python
+              run: |
+                  import json, os, pathlib, re, tomllib
+                  data = tomllib.loads(pathlib.Path("src/figures.toml").read_text())
+                  topics = sorted({f["topic"] for f in data.get("figure", [])})
+                  if not (topics and all(re.fullmatch("[a-z0-9][a-z0-9-]*", t) for t in topics)):
+                      raise SystemExit(f"src/figures.toml: invalid topics list: {topics!r}")
+                  print("topics:", topics)
+                  with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+                      out.write(f"topics={json.dumps(topics)}\n")
+
+    figures:
+        name: Figures - ${{ matrix.topic }}
+        needs: topics
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+        permissions:
+            actions: write
+            contents: read
+        strategy:
+            fail-fast: false
+            matrix:
+                topic: ${{ fromJSON(needs.topics.outputs.topics) }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  # Each figure's SOURCE_DATE_EPOCH comes from the commit time of its last change.
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Query TeX toolchain versions
+              shell: bash
+              run: |
+                  sudo apt-get update -qq
+                  PKGS="texlive-binaries texlive-base texlive-xetex texlive-latex-extra texlive-pictures texlive-science poppler-utils"
+                  {
+                    . /etc/os-release
+                    echo "os=${ID}-${VERSION_ID}"
+                    apt-cache policy $PKGS \
+                      | awk '/^[^ ]/{pkg=$1} /Candidate:/{print pkg $2}' \
+                      | LC_ALL=C sort
+                  } > "${RUNNER_TEMP}/toolchain.txt"
+                  cat "${RUNNER_TEMP}/toolchain.txt"
+                  expected=$(($(echo "$PKGS" | wc -w) + 1))
+                  actual=$(wc -l < "${RUNNER_TEMP}/toolchain.txt")
+                  if [ "$actual" -ne "$expected" ] || grep -q ':(none)$' "${RUNNER_TEMP}/toolchain.txt"; then
+                    echo "::error::Failed to resolve TeX toolchain candidate versions"
+                    exit 1
+                  fi
+            - uses: julia-actions/setup-julia@v3
+              with:
+                  version: "1"
+            - id: plan
+              name: Fingerprint topic figures
+              env:
+                  TOPIC: ${{ matrix.topic }}
+              run: |
+                  julia --startup-file=no --project=. docs/build_topic.jl plan \
+                    "$TOPIC" "${RUNNER_TEMP}/toolchain.txt"
+            - name: Restore figure cache
+              uses: actions/cache@v6
+              with:
+                  path: ${{ runner.temp }}/figures-cache
+                  key: figures-v1-${{ runner.os }}-${{ matrix.topic }}-${{ steps.plan.outputs.toolchain_hash }}-${{ steps.plan.outputs.topic_hash }}
+                  restore-keys: |
+                      figures-v1-${{ runner.os }}-${{ matrix.topic }}-${{ steps.plan.outputs.toolchain_hash }}-
+            - id: check
+              name: Check cached figures
+              env:
+                  TOPIC: ${{ matrix.topic }}
+              run: |
+                  julia --startup-file=no --project=. docs/build_topic.jl check \
+                    "$TOPIC" "${RUNNER_TEMP}/toolchain.txt" "${RUNNER_TEMP}/figures-cache"
+            # The engines (xelatex, pdflatex), the TikZ and science packages the sources load, and
+            # pdftocairo. No step runs a TeX engine with shell escape. Skipped when every figure of
+            # the topic hits the cache.
+            - name: Install the TeX toolchain the figures need
+              if: steps.check.outputs.needs_build == 'true'
+              run: |
+                  sudo apt-get install -y texlive-xetex texlive-latex-extra texlive-pictures \
+                                          texlive-science poppler-utils
+            - uses: julia-actions/cache@v3
+              if: steps.check.outputs.needs_script_env == 'true'
+              with:
+                  cache-name: julia-cache;workflow=${{ github.workflow }}
+                  include-matrix: false
+                  save-always: false
+            - name: Instantiate the documentation environment for scripted figures
+              if: steps.check.outputs.needs_script_env == 'true'
+              run: |
+                  julia --project=docs -e '
+                    using Pkg
+                    Pkg.develop(PackageSpec(path = pwd()))
+                    Pkg.instantiate()'
+            - name: Build topic figures
+              env:
+                  GKSwstype: "100"
+                  TOPIC: ${{ matrix.topic }}
+                  NEEDS_SCRIPT_ENV: ${{ steps.check.outputs.needs_script_env }}
+              run: |
+                  PROJECT="."
+                  if [ "$NEEDS_SCRIPT_ENV" = "true" ]; then
+                    PROJECT="docs"
+                  fi
+                  julia --startup-file=no --project="$PROJECT" docs/build_topic.jl build \
+                    "$TOPIC" \
+                    "${RUNNER_TEMP}/toolchain.txt" \
+                    "${RUNNER_TEMP}/figures-cache" \
+                    "${RUNNER_TEMP}/figures-out"
+            - name: Upload topic figures
+              uses: actions/upload-artifact@v7
+              with:
+                  name: figures-${{ matrix.topic }}
+                  path: ${{ runner.temp }}/figures-out
+                  retention-days: 1
+                  if-no-files-found: error
+
+    documenter:
+        name: Documentation
+        needs: figures
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
         permissions:
             actions: write
             contents: write
@@ -42,21 +169,18 @@ jobs:
         env:
             # GR needs a headless backend on the runner. Harmless where the docs use CairoMakie.
             GKSwstype: "100"
+            GEOMETRICFIGURES_PREBUILT: "true"
         steps:
             - uses: actions/checkout@v7
               with:
                   persist-credentials: false
-            # The engines (xelatex, pdflatex), the TikZ and science packages the sources load, and
-            # pdftocairo. No step runs a TeX engine with shell escape.
-            - name: Install the TeX toolchain the figures need
-              run: |
-                  sudo apt-get update
-                  sudo apt-get install -y texlive-xetex texlive-latex-extra texlive-pictures \
-                                          texlive-science poppler-utils
             - uses: julia-actions/setup-julia@v3
               with:
                   version: "1"
             - uses: julia-actions/cache@v3
+              with:
+                  cache-name: julia-cache;workflow=${{ github.workflow }}
+                  save-always: false
             - name: Instantiate the documentation environment
               run: |
                   julia --project=docs -e '
@@ -64,6 +188,12 @@ jobs:
                     Pkg.develop(PackageSpec(path = pwd()))
                     Pkg.instantiate()'
             - uses: julia-actions/julia-buildpkg@v1
+            - name: Collect the built figures
+              uses: actions/download-artifact@v8
+              with:
+                  pattern: figures-*
+                  merge-multiple: true
+                  path: docs/src/figures
             - uses: julia-actions/julia-docdeploy@v1
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
