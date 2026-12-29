@@ -40,6 +40,18 @@ A topic page lists its figures under the heading `# <topic>`. Where `docs/topic-
 exists, the page shows its text between the heading and the figures, for what holds for all of
 them, such as where they come from and when they must be regenerated.
 
+## Animations
+
+Pre-rendered theme-adaptive animations live under `docs/src/animations/<topic>/` and are published
+verbatim on the site at `https://juliagni.github.io/GeometricFigures.jl/animations/<topic>/`:
+
+- `integrators/kepler_{dark,light}.webp` — eccentric Kepler orbit comparing `Gauss(2)` and `RK4()`
+- `integrators/guiding_center_{dark,light}.webp` — tokamak guiding-centre banana orbit comparing
+  `VPRKpSymmetric(Gauss(2))` and `RK4()`
+
+The reproducible Julia script `scripts/readme_animations.jl` in `GeometricIntegrators.jl` generates
+these animations.
+
 ## Reference
 
 ```@docs
