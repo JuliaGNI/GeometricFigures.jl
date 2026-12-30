@@ -261,7 +261,8 @@ function build_figures(outdir::AbstractString, selected::AbstractVector{Figure};
         cache::Union{AbstractString, Nothing} = nothing,
         toolchain::AbstractString = "",
         script_toolchain::AbstractString = "",
-        source_root::AbstractString = SOURCE_DIR)
+        source_root::AbstractString = SOURCE_DIR,
+        pdftocairo::AbstractString = "pdftocairo")
     if cache !== nothing && canonical_dir(cache) == canonical_dir(outdir)
         throw(ArgumentError("`cache` and `outdir` must be distinct directories"))
     end
@@ -275,7 +276,7 @@ function build_figures(outdir::AbstractString, selected::AbstractVector{Figure};
     end
     uncached = selected[.!hits]
     if !isempty(uncached)
-        for tool in unique([[f.engine for f in uncached]; "pdftocairo"])
+        for tool in unique([[f.engine for f in uncached]; pdftocairo])
             Sys.which(tool) === nothing &&
                 error("`$(tool)` is not on the PATH; `build` needs it")
         end
@@ -289,10 +290,10 @@ function build_figures(outdir::AbstractString, selected::AbstractVector{Figure};
             mktempdir() do workdir
                 pdf = compile(f, theme, workdir; source_root)
                 cp(pdf, output(outdir, f, theme, "pdf"); force = true)
-                run(`pdftocairo -svg $(pdf) $(output(outdir, f, theme, "svg"))`)
+                run(`$(pdftocairo) -svg $(pdf) $(output(outdir, f, theme, "svg"))`)
                 for dpi in DPIS
                     png = output(outdir, f, theme, "png", dpi)
-                    run(`pdftocairo -png -transp -r $(dpi) -singlefile $(pdf) $(first(splitext(png)))`)
+                    run(`$(pdftocairo) -png -transp -r $(dpi) -singlefile $(pdf) $(first(splitext(png)))`)
                 end
             end
         end
