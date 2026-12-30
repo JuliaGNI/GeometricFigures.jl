@@ -122,26 +122,30 @@ end
 end
 
 # Make fake `engine` and `pdftocairo` executables in `bin` that create stub PDF, SVG and PNG
-# outputs and record every invocation to `calls_log`.
+# outputs and record every invocation to `calls_log`. Return `(engine, pdftocairo)` where
+# `pdftocairo` is the bare command name to resolve via `PATH` (`pdftocairo.bat` on Windows,
+# because `Sys.which` only appends `.exe` and `.com`).
 function make_fake_tools(bin::AbstractString, calls_log::AbstractString)
     mkpath(bin)
     if Sys.iswindows()
         engine = joinpath(bin, "fake-engine.bat")
         write(engine,
             "@echo off\r\n" *
-            "echo engine >> \"$(calls_log)\"\r\n" *
+            ">>\"$(calls_log)\" echo engine\r\n" *
             ":loop\r\n" *
             "if \"%~1\"==\"\" exit /b 1\r\n" *
             "if \"%~1\"==\"-jobname\" (\r\n" *
-            "  echo %~2 > \"%~2.pdf\"\r\n" *
+            "  >\"%~2.pdf\" echo %~2\r\n" *
             "  exit /b 0\r\n" *
             ")\r\n" *
             "shift\r\n" *
             "goto loop\r\n")
-        pdftocairo = joinpath(bin, "pdftocairo.bat")
+        pdftocairo_name = "pdftocairo.bat"
+        pdftocairo = joinpath(bin, pdftocairo_name)
         write(pdftocairo,
-            "@echo pdftocairo >> \"$(calls_log)\"\r\n" *
-            "@if \"%~1\"==\"-svg\" (echo svg > \"%~3\") else (echo png > \"%~7.png\")\r\n")
+            "@echo off\r\n" *
+            ">>\"$(calls_log)\" echo pdftocairo\r\n" *
+            "if \"%~1\"==\"-svg\" (>\"%~3\" echo svg) else (>\"%~7.png\" echo png)\r\n")
     else
         engine = joinpath(bin, "fake-engine")
         write(engine,
@@ -149,7 +153,8 @@ function make_fake_tools(bin::AbstractString, calls_log::AbstractString)
             "printf 'engine\\n' >> '$(calls_log)'\n" *
             "job=\"\${4#-jobname=}\"\n" *
             "printf '%s\\n' \"\$job\" > \"\${job}.pdf\"\n")
-        pdftocairo = joinpath(bin, "pdftocairo")
+        pdftocairo_name = "pdftocairo"
+        pdftocairo = joinpath(bin, pdftocairo_name)
         write(pdftocairo,
             "#!/bin/sh\n" *
             "printf 'pdftocairo\\n' >> '$(calls_log)'\n" *
@@ -161,7 +166,7 @@ function make_fake_tools(bin::AbstractString, calls_log::AbstractString)
     end
     chmod(engine, 0o755)
     chmod(pdftocairo, 0o755)
-    return engine
+    return engine, pdftocairo_name
 end
 
 function make_figure_dir(root::AbstractString, topic::AbstractString, name::AbstractString,
@@ -243,14 +248,15 @@ end
         empty_bin = joinpath(root, "empty-bin")
         mkpath(empty_bin)
         calls_log = joinpath(root, "calls.log")
-        engine = make_fake_tools(bin, calls_log)
+        engine, pdftocairo = make_fake_tools(bin, calls_log)
         f = make_figure_dir(root, "topic", "cached-fig", engine)
         cache = joinpath(root, "cache")
         out1 = joinpath(root, "out1")
         out2 = joinpath(root, "out2")
 
         withenv("PATH" => bin) do
-            build_figures(out1, [f]; cache, toolchain = "tex-1", source_root = root)
+            build_figures(out1, [f]; cache, toolchain = "tex-1", source_root = root,
+                pdftocairo)
         end
         # 2 themes * (2 engine passes + 1 svg + 3 pngs) = 4 engine + 8 pdftocairo calls.
         calls1 = read_calls(calls_log)
@@ -267,7 +273,8 @@ end
         # Warm restore into a fresh directory requires neither engine nor pdftocairo on PATH.
         rm(calls_log; force = true)
         withenv("PATH" => empty_bin) do
-            build_figures(out2, [f]; cache, toolchain = "tex-1", source_root = root)
+            build_figures(out2, [f]; cache, toolchain = "tex-1", source_root = root,
+                pdftocairo)
         end
         @test isempty(read_calls(calls_log))
         for rel in figure_outputs(f)
@@ -281,13 +288,14 @@ end
     mktempdir() do root
         bin = joinpath(root, "bin")
         calls_log = joinpath(root, "calls.log")
-        engine = make_fake_tools(bin, calls_log)
+        engine, pdftocairo = make_fake_tools(bin, calls_log)
         f = make_figure_dir(root, "topic", "rebuilt-fig", engine)
         cache = joinpath(root, "cache")
         out = joinpath(root, "out")
 
         withenv("PATH" => bin) do
-            build_figures(out, [f]; cache, toolchain = "tex-1", source_root = root)
+            build_figures(out, [f]; cache, toolchain = "tex-1", source_root = root,
+                pdftocairo)
         end
 
         # Source edit triggers recompile.
@@ -295,7 +303,8 @@ end
         write(joinpath(root, "topic", "rebuilt-fig", "rebuilt-fig.tex"), "updated\n")
         @test uncached_figures([f], cache; toolchain = "tex-1", source_root = root) == [f]
         withenv("PATH" => bin) do
-            build_figures(out, [f]; cache, toolchain = "tex-1", source_root = root)
+            build_figures(out, [f]; cache, toolchain = "tex-1", source_root = root,
+                pdftocairo)
         end
         @test count(==("engine"), read_calls(calls_log)) == 4
 
@@ -303,7 +312,8 @@ end
         rm(calls_log; force = true)
         @test uncached_figures([f], cache; toolchain = "tex-2", source_root = root) == [f]
         withenv("PATH" => bin) do
-            build_figures(out, [f]; cache, toolchain = "tex-2", source_root = root)
+            build_figures(out, [f]; cache, toolchain = "tex-2", source_root = root,
+                pdftocairo)
         end
         @test count(==("engine"), read_calls(calls_log)) == 4
 
@@ -312,7 +322,8 @@ end
         rm(joinpath(cache, last(figure_outputs(f))))
         @test uncached_figures([f], cache; toolchain = "tex-2", source_root = root) == [f]
         withenv("PATH" => bin) do
-            build_figures(out, [f]; cache, toolchain = "tex-2", source_root = root)
+            build_figures(out, [f]; cache, toolchain = "tex-2", source_root = root,
+                pdftocairo)
         end
         @test count(==("engine"), read_calls(calls_log)) == 4
         @test isfile(joinpath(cache, last(figure_outputs(f))))
@@ -322,7 +333,8 @@ end
         write(fingerprint_path(cache, f), "deadbeef\n")
         @test uncached_figures([f], cache; toolchain = "tex-2", source_root = root) == [f]
         withenv("PATH" => bin) do
-            build_figures(out, [f]; cache, toolchain = "tex-2", source_root = root)
+            build_figures(out, [f]; cache, toolchain = "tex-2", source_root = root,
+                pdftocairo)
         end
         @test count(==("engine"), read_calls(calls_log)) == 4
     end
@@ -332,7 +344,7 @@ end
     mktempdir() do root
         bin = joinpath(root, "bin")
         calls_log = joinpath(root, "calls.log")
-        engine = make_fake_tools(bin, calls_log)
+        engine, pdftocairo = make_fake_tools(bin, calls_log)
         fig_a = make_figure_dir(root, "topic", "fig-a", engine)
         fig_b = make_figure_dir(root, "topic", "fig-b", engine)
         cache = joinpath(root, "cache")
@@ -340,14 +352,15 @@ end
         out2 = joinpath(root, "out2")
 
         withenv("PATH" => bin) do
-            build_figures(out1, [fig_a]; cache, toolchain = "tex-1", source_root = root)
+            build_figures(out1, [fig_a]; cache, toolchain = "tex-1", source_root = root,
+                pdftocairo)
         end
         rm(calls_log; force = true)
         @test uncached_figures([fig_a, fig_b], cache; toolchain = "tex-1",
             source_root = root) == [fig_b]
         withenv("PATH" => bin) do
             build_figures(out2, [fig_a, fig_b]; cache, toolchain = "tex-1",
-                source_root = root)
+                source_root = root, pdftocairo)
         end
         calls = read_calls(calls_log)
         @test count(==("engine"), calls) == 4
@@ -363,7 +376,7 @@ end
     mktempdir() do root
         bin = joinpath(root, "bin")
         calls_log = joinpath(root, "calls.log")
-        engine = make_fake_tools(bin, calls_log)
+        engine, pdftocairo = make_fake_tools(bin, calls_log)
         keep = make_figure_dir(root, "topic", "keep-fig", engine)
         stale = make_figure_dir(root, "topic", "stale-fig", engine)
         other = make_figure_dir(root, "other-topic", "other-fig", engine)
@@ -372,7 +385,7 @@ end
 
         withenv("PATH" => bin) do
             build_figures(out, [keep, stale, other]; cache, toolchain = "tex-1",
-                source_root = root)
+                source_root = root, pdftocairo)
         end
         write(joinpath(cache, "stray.txt"), "stray")
 
