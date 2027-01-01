@@ -39,16 +39,21 @@ file that also has unstaged changes, because the stages read files on disk. It r
   `sgconfig.yml` lies in a parent directory strictly above the checkout (or at the absolute file
   path in `RESEARCH_HARNESS_AST_GREP_CONFIG` outside the checkout; configurations inside the
   checkout are refused; 60 s limit): **blocks** on `error`-severity hits on lines added by the
-  commit, and is **advisory** on existing lines and on `warning` or `hint` hits. Skipped when
-  `ast-grep` or a trusted configuration is absent.
+  commit, and is **advisory** on existing lines and on `warning` or `hint` hits. Parsing hits
+  requires `JSON.jl`, loaded from `RESEARCH_HARNESS_JULIA` or Julia's load path. The stage skips
+  and passes — even when `ast-grep` reports `error`-severity hits on added lines — if `ast-grep`
+  or a trusted configuration is absent, if `JSON` cannot be loaded, or if the scan applies no
+  rules, times out, exits with another error, or emits malformed JSON.
 - **Package load** (stage 3), when a `.jl` file is staged or deleted (600 s limit): **blocks** when
   `using GeometricFigures` fails in a fresh Julia process (such as on a syntax error or broken `include`).
 
 **`pre-push`** runs the full test suite (`Pkg.test` with `--check-bounds=auto`) **only when the
-push updates `main` or `master`**. A push to another branch skips the suite and leaves testing to
-CI. The suite can run for 10–30 minutes in large packages and prints little while running; that is
-not a network hang. It runs in its own process group: interrupting the hook forwards `SIGINT` to
-the group (followed by `SIGKILL` after 30 s) and reports the group ID only if processes remain.
+push updates `main` or `master`**. A push to another branch skips the local suite; `CI.yml` runs
+on `push` only for `main`, `master`, and tags, so CI tests another branch only through a pull
+request or another CI trigger (`merge_group` or `workflow_dispatch`). The suite can run for
+10–30 minutes in large packages and prints little while running; that is not a network hang. It
+runs in its own process group: interrupting the hook forwards `SIGINT` to the group (followed by
+`SIGKILL` after 30 s) and reports the group ID only if processes remain.
 
 Either hook can be bypassed for a single command with `--no-verify`, for a change you know it does
 not apply to:
