@@ -42,15 +42,39 @@ them, such as where they come from and when they must be regenerated.
 
 ## Animations
 
-Pre-rendered theme-adaptive animations live under `docs/src/animations/<topic>/` and are published
-verbatim on the site at `https://juliagni.github.io/GeometricFigures.jl/animations/<topic>/`:
+Pre-rendered theme-adaptive animations and README figures live under
+`docs/src/animations/<topic>/` and are published verbatim on the site at
+`https://juliagni.github.io/GeometricFigures.jl/animations/<topic>/`:
 
 - `integrators/kepler_{dark,light}.webp` — eccentric Kepler orbit comparing `Gauss(2)` and `RK4()`
+  (`GeometricIntegrators.jl/scripts/readme_animations.jl`)
 - `integrators/guiding_center_{dark,light}.webp` — tokamak guiding-centre banana orbit comparing
-  `VPRKpSymmetric(Gauss(2))` and `RK4()`
-
-The reproducible Julia script `scripts/readme_animations.jl` in `GeometricIntegrators.jl` generates
-these animations.
+  `VPRKpSymmetric(Gauss(2))` and `RK4()` (`GeometricIntegrators.jl/scripts/readme_animations.jl`)
+- `sindy/duffing_sindy_{dark,light}.webp` — noisy double-well Duffing discovery comparing
+  `HamiltonianSINDy` and classical `SINDy` (`SparseIdentification.jl/scripts/readme_animations.jl`)
+- `solvers/nonlinear_solvers_{dark,light}.webp` — Rosenbrock stationarity solve comparing `Newton`
+  with `DogLeg` and `Backtracking` (`GeometricSolvers.jl/scripts/readme_animations.jl`)
+- `splines/bspline_galerkin_{dark,light}.png` — cubic Dirichlet B-spline basis, Galerkin solution,
+  and $O(h^{p+1})$ convergence (`SimpleSplines.jl/scripts/readme_figures.jl`)
+- `poisson/poisson_solvers_{dark,light}.png` — 2D Periodic×Dirichlet B-spline Poisson potential and
+  1D backend convergence (`PoissonSolvers.jl/scripts/readme_figures.jl`)
+- `euler_lagrange/double_pendulum_{dark,light}.webp` — symbolically compiled double pendulum
+  comparing `Gauss(2)` and `RK4()` (`EulerLagrange.jl/scripts/readme_animations.jl`)
+- `optimizers/stiefel_optimization_{dark,light}.webp` — Riemannian `BFGS` versus `GradientMethod`
+  on $\mathrm{St}(3, 2)$ (`GeometricOptimizers.jl/scripts/readme_animations.jl`)
+- `reduced_basis/symplectic_psd_{dark,light}.webp` — symplectic `CotangentLiftSVD` versus `PODSVD`
+  on a 1D nonlinear Klein–Gordon wave (`ReducedBasisMethods.jl/scripts/readme_animations.jl`)
+- `stochastic/stochastic_kubo_{dark,light}.webp` — stochastic Kubo oscillator on a shared
+  `GridProcess` comparing `StochasticGLRK(1)`, `StochasticStoermerVerlet`, and `BurrageE1`
+  (`StochasticIntegrators.jl/scripts/readme_animations.jl`)
+- `hnn/hnn_pendulum_{dark,light}.webp` — `StandardHamiltonianArchitecture` (`HNNLoss`) versus an
+  unconstrained MLP on noisy pendulum data
+  (`HamiltonianNeuralNetworks.jl/scripts/readme_animations.jl`)
+- `lnn/lnn_pendulum_{dark,light}.webp` — `LagrangianNeuralNetwork` (`LNNLoss`) with
+  `DiscreteLagrangian` variational rollout
+  (`LagrangianNeuralNetworks.jl/scripts/readme_animations.jl`)
+- `gml/sympnet_pendulum_{dark,light}.webp` — `GSympNet` versus an unconstrained residual MLP on
+  out-of-distribution pendulum rollout (`GeometricMachineLearning.jl/scripts/readme_animations.jl`)
 
 ## Reference
 
