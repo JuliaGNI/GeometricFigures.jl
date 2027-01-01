@@ -27,3 +27,7 @@ Building the figures needs `xelatex`, `pdflatex` and `pdftocairo`:
 ```sh
 julia --project=docs docs/make.jl
 ```
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for git-hook setup and checks.
